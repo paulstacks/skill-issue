@@ -43,6 +43,7 @@ def parse_week(path: Path) -> list[dict]:
             "week": path.stem,
             "item": it["item"],
             "milestone": it.get("milestone", ""),
+            "part": it.get("part") or None,
             "status": it.get("status", "todo") or "todo",
             "rating": int(rating) if rating.isdigit() else None,
         })

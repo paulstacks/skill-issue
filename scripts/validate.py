@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a skill-issue learner repo against FORMAT.md v0.1.
+"""Validate a skill-issue learner repo against FORMAT.md v0.2.
 
 Usage: python3 scripts/validate.py <repo-dir>
 Exit code 0 = valid, 1 = errors found.
@@ -17,6 +17,13 @@ DEPTHS = {"overview", "working", "expert"}
 FORMATS = {"read", "watch", "listen", "do"}
 MS_STATUS = {"planned", "active", "done", "dropped"}
 ITEM_STATUS = {"todo", "done", "skipped"}
+CREDENTIALS = {"none", "nice", "required"}
+INBOX_TAGS = {"course", "certificate", "video", "article", "podcast", "concept", "tool", "repo"}
+INBOX_LINE = re.compile(r"^- \[([a-z]+)\] (.+?)(?: → (.+))?$")
+DECISION_RE = re.compile(r"^(M\d+|\d{4}-W\d{2} R\d+|done|excursion|parked: .+|unresolved: .+)$")
+PART_RE = re.compile(r"^(\d+)/(\d+)$")
+EXCURSION = "excursion"
+EXCURSION_MAX_MIN = 45
 ITEM_FIELDS = ["url", "format", "minutes", "milestone", "why", "status", "rating", "note"]
 WEEK_RE = re.compile(r"^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$")
 ITEM_HEAD = re.compile(r"^## \[R(\d+)\] (.+)$")
@@ -49,13 +56,18 @@ def check_goal(repo: Path) -> dict:
         err("goal.md", "missing")
         return {}
     g, _ = frontmatter(p)
-    for f in ["topic", "outcome", "level", "depth", "weekly_minutes", "formats", "languages"]:
+    for f in ["topic", "outcome", "level", "depth", "weekly_minutes", "formats", "languages", "credentials"]:
         if g.get(f) in (None, "", []):
             err("goal.md", f"required field '{f}' empty")
     if g.get("level") and g["level"] not in LEVELS:
         err("goal.md", f"level must be one of {sorted(LEVELS)}")
     if g.get("depth") and g["depth"] not in DEPTHS:
         err("goal.md", f"depth must be one of {sorted(DEPTHS)}")
+    if g.get("credentials") and g["credentials"] not in CREDENTIALS:
+        err("goal.md", f"credentials must be one of {sorted(CREDENTIALS)}")
+    tc = g.get("target_credentials")
+    if tc is not None and not isinstance(tc, list):
+        err("goal.md", "target_credentials must be a list")
     wm = g.get("weekly_minutes")
     if wm is not None and (not isinstance(wm, int) or not 15 <= wm <= 1200):
         err("goal.md", "weekly_minutes must be an int between 15 and 1200")
@@ -94,6 +106,8 @@ def check_curriculum(repo: Path) -> tuple[dict, int | None]:
         by_id[mid] = m
         if m.get("status") and m["status"] not in MS_STATUS:
             err(where, f"status must be one of {sorted(MS_STATUS)}")
+        if "credential" in m and not isinstance(m["credential"], str):
+            err(where, "credential must be a string")
     for mid, m in by_id.items():
         for r in m.get("requires") or []:
             if r not in by_id:
@@ -148,6 +162,9 @@ def check_week(path: Path, milestones: dict) -> None:
     if len(ids) != len(set(ids)):
         err(where, "duplicate item ids")
     total = 0
+    excursions = [it for it in items if it.get("milestone") == EXCURSION]
+    if len(excursions) > 1:
+        err(where, "at most one excursion item per week")
     for it in items:
         iw = f"{where} [{it['_id']}]"
         missing = [k for k in ITEM_FIELDS if k not in it]
@@ -156,11 +173,24 @@ def check_week(path: Path, milestones: dict) -> None:
         if it.get("format") and it["format"] not in FORMATS:
             err(iw, f"format must be one of {sorted(FORMATS)}")
         try:
-            total += int(it.get("minutes", "x"))
+            minutes = int(it.get("minutes", "x"))
         except ValueError:
             err(iw, "minutes must be an integer")
+            minutes = 0
         ms = it.get("milestone")
-        if ms and ms not in milestones:
+        if ms == EXCURSION:
+            if minutes > EXCURSION_MAX_MIN:
+                err(iw, f"excursion must be ≤ {EXCURSION_MAX_MIN} minutes")
+        else:
+            total += minutes
+        part = it.get("part")
+        if part:
+            pm = PART_RE.match(part)
+            if not pm or not 1 <= int(pm.group(1)) <= int(pm.group(2)):
+                err(iw, "part must be n/m with 1 ≤ n ≤ m")
+        if ms == EXCURSION:
+            pass
+        elif ms and ms not in milestones:
             err(iw, f"unknown milestone {ms}")
         elif ms and milestones[ms].get("status") not in ("active", "planned"):
             err(iw, f"milestone {ms} is not active/planned")
@@ -174,6 +204,34 @@ def check_week(path: Path, milestones: dict) -> None:
     budget = w.get("budget_minutes")
     if isinstance(budget, int) and total > budget * 1.1:
         err(where, f"items total {total} min exceeds budget {budget} (+10%)")
+
+
+def check_inbox(repo: Path, milestones: dict) -> None:
+    p = repo / "inbox.md"
+    if not p.exists():
+        return
+    for ln, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.startswith("- "):
+            continue
+        where = f"inbox.md line {ln}"
+        m = INBOX_LINE.match(line)
+        if not m:
+            err(where, "entry must look like '- [tag] Title | url | note → decision'")
+            continue
+        tag, rest, decision = m.groups()
+        if tag not in INBOX_TAGS:
+            err(where, f"tag must be one of {sorted(INBOX_TAGS)}")
+        parts = [s.strip() for s in re.split(r"\s*\|\s*", rest)]
+        if len(parts) > 3:
+            err(where, "at most title | url | note")
+        if len(parts) > 1 and parts[1] and not parts[1].startswith(("http://", "https://")):
+            err(where, "second field must be an http(s) url (leave it empty for none)")
+        if decision is not None:
+            decision = decision.strip()
+            if not DECISION_RE.match(decision):
+                err(where, f"unknown decision '{decision}'")
+            elif decision.startswith("M") and decision not in milestones:
+                err(where, f"unknown milestone {decision}")
 
 
 def check_sources(repo: Path) -> None:
@@ -203,6 +261,7 @@ def main() -> int:
     milestones, _ = check_curriculum(repo)
     for wk in sorted((repo / "weeks").glob("*.md")) if (repo / "weeks").exists() else []:
         check_week(wk, milestones)
+    check_inbox(repo, milestones)
     check_sources(repo)
     if not (repo / "state" / "learner.md").exists():
         err("state/learner.md", "missing")
@@ -211,7 +270,7 @@ def main() -> int:
         for e in errors:
             print("  -", e)
         return 1
-    print("✓ valid (skill-issue format v0.1)")
+    print("✓ valid (skill-issue format v0.2)")
     return 0
 
 

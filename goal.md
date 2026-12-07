@@ -13,6 +13,8 @@ languages: [en]
 deadline:              # optional, YYYY-MM-DD
 free_only: false
 avoid: []
+credentials: none        # none | nice | required — do certificates matter to you?
+target_credentials: []   # optional, e.g. ["Claude Certified Architect"]
 ---
 
 <!-- Context for the agent: why you want this, what you already tried,

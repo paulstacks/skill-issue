@@ -1,4 +1,4 @@
-# skill-issue file format — v0.1
+# skill-issue file format — v0.2
 
 The files in a learner's repo are the contract. Any runner (Claude today, other
 models later) must read and write exactly these formats. Nothing else holds state.
@@ -8,6 +8,7 @@ models later) must read and write exactly these formats. Nothing else holds stat
 | File | Owner | Changed how |
 |---|---|---|
 | `goal.md` | learner | edited directly |
+| `inbox.md` | learner writes entries, agent appends decisions | entries edited directly; decisions via PR |
 | `curriculum.md` | agent proposes, learner approves | only via pull request |
 | `weeks/YYYY-Www.md` | agent creates, learner fills feedback fields | new file via PR; feedback edited directly |
 | `state/learner.md` | agent | via PR, readable by learner |
@@ -35,6 +36,8 @@ YAML frontmatter + free-text body (context, motivation, what was tried before).
 | `deadline` | date | no | YYYY-MM-DD |
 | `free_only` | bool | no | default `false`; `true` excludes paywalled sources |
 | `avoid` | list | no | sources, authors or topics to exclude |
+| `credentials` | enum | yes | `none` · `nice` · `required` — how much certificates matter to the learner |
+| `target_credentials` | list | no | certificates the learner names explicitly |
 
 ## 2. `curriculum.md`
 
@@ -57,6 +60,7 @@ Each milestone:
 | `requires` | list | no | ids of prerequisite milestones; no cycles |
 | `status` | enum | yes | `planned` · `active` · `done` · `dropped` |
 | `est_weeks` | int | no | |
+| `credential` | string | no | certificate whose exam is (part of) the `check` |
 
 Structure is stable; items change weekly. Dropping a milestone sets
 `status: dropped` with a reason in the body — ids are never deleted.
@@ -85,6 +89,7 @@ GitHub web editor on a phone:
 - minutes: 25
 - milestone: M2
 - why: one sentence on why this, now, for this learner
+- part: 1/4
 - status: todo
 - rating:
 - note:
@@ -92,32 +97,66 @@ GitHub web editor on a phone:
 
 - Item id: `[R<n>]`, unique within the week.
 - `format`: `read` · `watch` · `listen` · `do`.
-- `minutes`: integer; the sum of all items must stay within `budget_minutes` (+10 %).
-- `milestone`: an `id` from `curriculum.md` with status `active` or `planned`.
+- `minutes`: integer; the sum of all non-excursion items must stay within `budget_minutes` (+10 %).
+- `milestone`: an `id` from `curriculum.md` with status `active` or `planned`, or
+  `excursion` (see below).
+- `part`: optional, `n/m`. Splits a long course over several weeks; the same
+  `url` may then appear again in later weeks with the next part.
+- **Excursion:** at most one item per week with `milestone: excursion`. Optional
+  for the learner, ≤ 45 minutes, not counted in the budget. Only offered when it
+  fits this week (see the weekly skill); comes from `inbox.md`.
 - **Learner fields:** `status` (`todo` · `done` · `skipped`), `rating` (1–5 or empty),
   `note` (free text or empty). The agent writes them empty / `todo` and never changes them afterwards.
 
-## 4. `state/learner.md`
+## 4. `inbox.md`
+
+Optional. The learner's own collection: courses, certificates, videos, articles,
+concepts. Headings group entries; one entry per line:
+
+```markdown
+## Anthropic Academy
+- [course] Claude Code 101
+- [certificate] Claude Certified Architect | https://… | for client credibility → M4
+- [article] How to engineer luck → excursion
+```
+
+- `[tag]`: `course` · `certificate` · `video` · `article` · `podcast` · `concept` · `tool` · `repo`.
+- Then the title, optionally ` | url` and ` | note`, separated by ` | `.
+- Everything before ` → ` belongs to the learner. The agent only appends or
+  updates one decision after ` → `:
+
+| Decision | Meaning |
+|---|---|
+| `→ M<n>` | assigned to a milestone, not yet scheduled |
+| `→ YYYY-Www R<n>` | scheduled in that week (latest part, if split) |
+| `→ done` | finished, according to the week file |
+| `→ excursion` | not part of the goal, may be offered as an excursion |
+| `→ parked: <reason>` | not now, with a reason (off-goal, redundant, superseded …) |
+| `→ unresolved: <reason>` | title could not be matched to a source |
+
+New lines without ` → ` are triaged on the next run.
+
+## 5. `state/learner.md`
 
 The agent's model of the learner, in plain Markdown, so the learner can read
 and correct it. Sections: `## Knows`, `## Struggles with`, `## Prefers`,
 `## Open questions`. Each line cites its evidence (week + item id, or PR comment).
 No inferences without evidence.
 
-## 5. `state/sources.jsonl`
+## 6. `state/sources.jsonl`
 
 One JSON object per line, one line per recommendation ever made. Prevents repeats
 and lets the agent learn which source types work. Derived data: rebuilt from
 `weeks/*.md` by `scripts/sync_sources.py`, never edited by hand.
 
 ```json
-{"url": "https://…", "title": "…", "format": "read", "week": "2026-W50", "item": "R1", "milestone": "M2", "status": "done", "rating": 4}
+{"url": "https://…", "title": "…", "format": "read", "week": "2026-W50", "item": "R1", "milestone": "M2", "part": null, "status": "done", "rating": 4}
 ```
 
 `status` and `rating` reflect the week file at the last sync (`rating` is `null` when empty).
 Lines whose week file no longer exists are kept.
 
-## 6. `skill-issue.yml`
+## 7. `skill-issue.yml`
 
 Runner config, kept apart from the goal so the goal stays model-agnostic.
 
@@ -140,5 +179,9 @@ max_items: 6
 
 ## Versioning
 
-This spec is `v0.1`. Breaking changes bump the minor version until 1.0 and
+This spec is `v0.2`. Breaking changes bump the minor version until 1.0 and
 ship with a migration note. `scripts/validate.py` checks a repo against it.
+
+**v0.1 → v0.2:** add `credentials` to `goal.md` (use `none` if unsure). New and
+optional: `inbox.md`, `target_credentials`, milestone `credential`, item `part`,
+`milestone: excursion`.

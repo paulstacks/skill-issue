@@ -21,6 +21,16 @@ milestones:
     requires: [M2]
     status: planned
     est_weeks: 3
+  - id: M4
+    title: "Agentic systems with Claude"
+    outcome: "Design an agent with tools and MCP servers and justify its architecture"
+    check: "Pass the Claude Certified Architect exam"
+    credential: "Claude Certified Architect"
+    requires: [M3]
+    status: planned
+    est_weeks: 4
 ---
 
 Fundamentals first: retrieval and evals only make sense once the model itself is understood.
+M4 comes last on purpose: agents built on an unevaluated retrieval stack are guesswork.
+The certificate is its check because the learner wants it for client credibility (goal.md).

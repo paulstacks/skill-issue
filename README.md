@@ -11,7 +11,7 @@ talks and hands-on projects, each with a reason why it's next.
 
 You merge, comment or reject. That review is how it learns what works for you.
 
-> Status: early. Format spec v0.1, onboarding and weekly skills are in; first real weeks are being run.
+> Status: early. Format spec v0.2, onboarding and weekly skills are in; first real weeks are being run.
 
 ### One rule
 
@@ -36,7 +36,8 @@ goal.md ──► onboarding ──► curriculum.md   (milestones + prerequisit
 
 | File | What | Who edits |
 |---|---|---|
-| `goal.md` | goal, level, weekly minutes, format mix | you |
+| `goal.md` | goal, level, weekly minutes, format mix, certificates | you |
+| `inbox.md` | courses, certificates, videos, articles you collected | you add, agent decides where they fit |
 | `curriculum.md` | milestone graph | agent, via PR |
 | `weeks/` | one plan per week; tick off and rate items | agent creates, you fill in |
 | `state/` | what the agent thinks you know + every source it ever recommended | agent, via PR |
@@ -50,6 +51,7 @@ See [`examples/ai-engineering`](examples/ai-engineering) for a filled-in repo.
 ### Get started
 
 1. Fork this repo (private is fine) and open it in [Claude Code](https://claude.ai/code).
+   Optional: drop what you already collected into `inbox.md`.
 2. Run `/skill-issue-onboard`. It interviews you, writes `goal.md` and
    `curriculum.md`, and opens a PR. Merge it to approve the curriculum.
 3. Run `/skill-issue-weekly` once by hand to get your first week.

@@ -1,3 +1,4 @@
-{"url": "https://example.com/tiny-lm-video", "title": "Example video: building a tiny language model from scratch", "format": "watch", "week": "2026-W50", "item": "R1", "milestone": "M1", "status": "done", "rating": 5}
-{"url": "https://example.com/tokenization", "title": "Example article: what tokenization does to your prompts", "format": "read", "week": "2026-W50", "item": "R2", "milestone": "M1", "status": "todo", "rating": null}
-{"url": "https://example.com/bigram-exercise", "title": "Implement a bigram model in Python", "format": "do", "week": "2026-W50", "item": "R3", "milestone": "M1", "status": "todo", "rating": null}
+{"url": "https://example.com/tiny-lm-video", "title": "Example video: building a tiny language model from scratch", "format": "watch", "week": "2026-W50", "item": "R1", "milestone": "M1", "part": null, "status": "done", "rating": 5}
+{"url": "https://example.com/tokenization", "title": "Example article: what tokenization does to your prompts", "format": "read", "week": "2026-W50", "item": "R2", "milestone": "M1", "part": null, "status": "todo", "rating": null}
+{"url": "https://example.com/bigram-exercise", "title": "Implement a bigram model in Python", "format": "do", "week": "2026-W50", "item": "R3", "milestone": "M1", "part": null, "status": "todo", "rating": null}
+{"url": "https://example.com/agentic-engineering-talk", "title": "Example video: from vibe coding to agentic engineering", "format": "watch", "week": "2026-W50", "item": "R4", "milestone": "excursion", "part": null, "status": "todo", "rating": null}

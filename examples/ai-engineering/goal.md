@@ -13,6 +13,8 @@ languages: [en]
 deadline: 2027-06-30
 free_only: false
 avoid: ["prompt-trick threads", "tool listicles"]
+credentials: nice
+target_credentials: ["Claude Certified Architect"]
 ---
 
 Backend developer, uses LLM APIs daily but never learned how they work.

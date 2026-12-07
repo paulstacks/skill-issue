@@ -23,8 +23,8 @@ a question; decide, and explain the decision in the PR.
 
 ## 1. Read
 
-- `goal.md`, `curriculum.md`, `skill-issue.yml`, `state/learner.md`,
-  `state/sources.jsonl`.
+- `goal.md`, `curriculum.md`, `skill-issue.yml`, `inbox.md` (if present),
+  `state/learner.md`, `state/sources.jsonl`.
 - The last three files in `weeks/` (by name).
 - Feedback on the last three PRs whose title starts with `skill-issue:`:
   state (merged, closed unmerged, open), PR comments and review comments.
@@ -62,32 +62,63 @@ without evidence; doubts go to `## Open questions`. Never invent progress.
   and a reason in the body.
 - Any change bumps `revision` by 1. Explain it under `changes` in the week file.
 
-## 5. Research and pick
+## 5. Update `inbox.md`
+
+- Triage new entries (lines without ` → `) with the same rules as the
+  onboarding skill, section 3, using `credentials` from `goal.md`.
+- Entries scheduled last week whose item is `done` in the week file (and, if
+  split, the last part): `→ done`.
+- Never change the text before ` → `.
+
+## 6. Research and pick
 
 Budget: `weekly_minutes` from `goal.md`. Item count: at most `max_items` from
 `skill-issue.yml`.
 
 1. Focus on the `active` milestone(s); at most one item may prepare the next
    `planned` one.
-2. Split the budget by `formats` weights. Exact match is not required; never
+2. **Inbox first.** Entries marked `→ M<n>` for an active milestone, or a
+   course in progress (`part` not yet finished), take precedence over web
+   search when they fit this week. Mark them `→ <week> R<n>`.
+3. **Long courses** (more than about half the budget): split into parts with
+   `part: n/m`, one part per week, each part a coherent unit (module, chapter,
+   lesson range) named in the title. Continue next week unless feedback says
+   otherwise.
+4. Split the budget by `formats` weights. Exact match is not required; never
    drop a format with weight ≥ 0.2 for the week.
-3. Search the web for candidates. Prefer primary sources (papers, official
+5. Fill the rest from the web. Prefer primary sources (papers, official
    docs, course pages, the author's own talk) and well-known teachers over
    aggregators and listicles. New releases and trends only if they move the
    active milestone forward; say why in `why`.
-4. Hard filters:
-   - not already in `state/sources.jsonl` (same URL), except carry-overs;
+6. Hard filters:
+   - not already in `state/sources.jsonl` (same URL), except carry-overs and
+     the next `part` of a split course;
    - matches `languages`; respects `free_only` and `avoid`;
    - level fits the learner model.
-5. **URLs:** only use a URL you saw in a search result or a fetched page. Never
+7. **URLs:** only use a URL you saw in a search result or a fetched page. Never
    build or guess one. Fetch each chosen URL when you can and drop it if it
    fails or is not what the title says.
-6. `minutes`: realistic for this learner, not the video's runtime alone (add
+8. `minutes`: realistic for this learner, not the video's runtime alone (add
    time for pausing, notes, exercises). Sum ≤ budget + 10 %.
-7. `do` items: a concrete task with a done-criterion, linked to a spec, repo
+9. `do` items: a concrete task with a done-criterion, linked to a spec, repo
    or exercise page; it should feed the milestone's `check`.
+10. **Certificates:** schedule exam preparation and the exam itself only for a
+    milestone's `credential`, as `do` items in the milestone's last weeks.
 
-## 6. Write `weeks/<target>.md`
+### Excursion — at most one, only when it fits
+
+After the main items, consider one `→ excursion` entry from `inbox.md`.
+Offer it only if at least one is true, and say which in `why`:
+- it connects to this week's items (same idea from another angle);
+- the learner finished last week's items with room to spare;
+- the learner's notes asked for something lighter or broader.
+
+Otherwise offer none; an empty slot is fine. Excursion items use
+`milestone: excursion`, are ≤ 45 minutes, start `why` with "Optional." and do
+not count against the budget. Never pick the same excursion two weeks in a row
+if it was skipped.
+
+## 7. Write `weeks/<target>.md`
 
 Exactly the shape in FORMAT.md §3. `generated_by`: `claude-code/<your model id>`.
 `curriculum_revision`: the revision after step 4. `changes`: one paragraph —
@@ -97,7 +128,7 @@ learner should do them.
 
 Never edit learner fields in older week files.
 
-## 7. Sync and validate
+## 8. Sync and validate
 
 ```bash
 python3 scripts/sync_sources.py .
@@ -106,7 +137,7 @@ python3 scripts/validate.py .
 
 Fix every error and rerun until it prints `✓ valid`.
 
-## 8. Open the pull request
+## 9. Open the pull request
 
 Commit all changed files on a new branch (if your environment tells you which
 branch to use, use that one), push, and open a PR against the default branch:
@@ -116,7 +147,8 @@ branch to use, use that one), push, and open a PR against the default branch:
   1. **This week** — one line per item: `[R1] title — format, minutes — why`.
   2. **What changed** — the `changes` paragraph, plus curriculum changes if any.
   3. **What I learned about you** — the lines added to `state/learner.md`.
-  4. **Feedback** — "Tick off and rate items in `weeks/<target>.md`. Comment
+  4. **Inbox** — decisions made this week, parked entries with reasons.
+  5. **Feedback** — "Tick off and rate items in `weeks/<target>.md`. Comment
      here if something is off; close the PR to reject the plan."
 
 Use `gh pr create`, or `gh api repos/{owner}/{repo}/pulls -f title=… -f head=…
