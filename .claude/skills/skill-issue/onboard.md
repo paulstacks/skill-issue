@@ -157,7 +157,12 @@ Tell the learner, in a few lines:
 - what week 1 will focus on;
 - the `unresolved` entries you need more detail on;
 - next step: the first plan comes from `/skill-issue weekly` — run it now, or
-  set up a weekly scheduled task. If you have a tool to create scheduled
-  tasks, offer to create one: weekly, Monday morning in their time zone,
-  prompt `/skill-issue weekly <app link>`, in an environment where this skill
-  is available. Create it only when they say yes.
+  set up a weekly scheduled task.
+
+Then ask explicitly, as its own question (question tool if you have one):
+"Shall I set up the weekly run now?" — weekly, Monday morning in their time
+zone, prompt `/skill-issue weekly <app link>`, in an environment where this
+skill is available. It runs on their plan's usage, so never create it without
+a yes. If you have no tool to create scheduled tasks, tell them how to set one
+up themselves with that prompt. After creating it, fire it once as a test when
+the tool allows it, and confirm the run could read the app.
