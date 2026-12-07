@@ -1,4 +1,4 @@
-# skill-issue format — v0.3
+# skill-issue format — v0.4
 
 This is the data contract. Any runner (Claude today, other models or harnesses
 later) must read and write exactly this data. Nothing else holds state.
@@ -46,6 +46,7 @@ YAML frontmatter + free-text body (context, motivation, what was tried before).
 | `avoid` | list | no | sources, authors or topics to exclude |
 | `credentials` | enum | yes | `none` · `nice` · `required` — how much certificates matter to the learner |
 | `target_credentials` | list | no | certificates the learner names explicitly |
+| `interests` | list | no | fields beside the goal the learner wants to extend with AI, e.g. `["UI design", "3D animation"]` |
 
 ## 2. `curriculum.md`
 
@@ -142,7 +143,9 @@ concepts. Headings group entries; one entry per line:
 | `→ parked: <reason>` | not now, with a reason (off-goal, redundant, superseded …) |
 | `→ unresolved: <reason>` | title could not be matched to a source |
 
-New lines without ` → ` are triaged on the next run.
+New lines without ` → ` are triaged on the next run. To have a decision
+reconsidered, delete it (and the arrow). Entries Claude researched and added
+go under the heading `## Suggested by Claude`.
 
 ## 5. `state/learner.md`
 
@@ -200,7 +203,7 @@ One private artifact per learner, built from
 | `meta/config` | §7 fields, plus `app_version`, `slug`, `trigger_id` | onboarding, agent |
 | `weeks/<YYYY-Www>` | §3 frontmatter fields, plus `review: {state, comment, at}` | agent; `review` by the app |
 | `weeks/<YYYY-Www>/items/<R1>` | §3 item fields, plus `order` (int) | agent creates; `status`, `rating`, `note` by the app |
-| `inbox/<id>` | `tag`, `title`, `url`, `note`, `group`, `created_at`; `decision`, `reason` | the app (learner); `decision`, `reason` by the agent |
+| `inbox/<id>` | `tag`, `title`, `url`, `note`, `group`, `created_at`, `source` (`learner` · `claude`), `request` (`include`); `decision`, `reason`, `request_resolution` | the learner via the app, or the agent for `source: claude` entries; `decision`, `reason`, `request_resolution` always by the agent; `request` always by the learner |
 | `corrections/<id>` | `section`, `line`, `comment`, `status` (`open` · `done`), `created_at`, `resolution` | the app (learner); `status`, `resolution` by the agent |
 
 Rules:
@@ -218,7 +221,7 @@ Rules:
 
 ## Versioning
 
-This spec is `v0.3`. Breaking changes bump the minor version until 1.0 and
+This spec is `v0.4`. Breaking changes bump the minor version until 1.0 and
 ship with a migration note. `scripts/validate.py` checks a repo against it.
 
 **v0.1 → v0.2:** add `credentials` to `goal.md` (use `none` if unsure). New and
@@ -226,3 +229,6 @@ optional: `inbox.md`, `target_credentials`, milestone `credential`, item `part`,
 `milestone: excursion`.
 
 **v0.2 → v0.3:** no field changes; adds app storage (§8) as the default.
+
+**v0.3 → v0.4:** optional `interests` in the goal; inbox `source`, `request`,
+`request_resolution`; `## Suggested by Claude` in `inbox.md`.

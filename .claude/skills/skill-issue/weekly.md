@@ -60,7 +60,12 @@ week's `changes`, the PR body in files mode).
 ## 5. Inbox
 
 - Triage new entries (no decision yet) with the rules of onboard.md §2, using
-  `credentials` from the goal.
+  `credentials` and `interests` from the goal.
+- Entries the learner wants reconsidered (app: `request: include`; files: the
+  decision was deleted): decide again, preferring to include it. Write the new
+  `decision` and `reason`, and in the app `request_resolution` (one line).
+- Interests: when the inbox has no fitting excursion, search for one in the
+  learner's `interests` and add it as a `source: claude` entry first.
 - Entries scheduled in a week whose item is now `done` (last part, if split)
   → `done`.
 - Never change the learner's text of an entry.

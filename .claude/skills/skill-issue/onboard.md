@@ -55,6 +55,12 @@ How to offer options:
    videos, articles? They can paste it now, or add it later in the app's
    Inbox. Accept any shape (titles, links, a screenshot of a list); keep their
    grouping and wording.
+9. **Interests beside the goal.** Which other fields would they like to extend
+   with AI (multiple choice plus their own words — e.g. design, video,
+   writing, music, data, a domain of their work)? → `interests`. Then ask how
+   much room they get: only as weekly excursions, or as their own side
+   milestone(s) with a share of the time. Never judge an entry "off-goal"
+   before you have asked this.
 
 Challenge vague or inflated answers once, politely. Do not flatter the plan.
 
@@ -73,13 +79,27 @@ Decide every entry (FORMAT.md §4 decisions):
   - Vendor comparison groups: pick at most one, park the rest with a reason.
 - **Overlapping courses** for the same skill: keep the best, park the rest
   ("covered by …").
+- **Matches one of their `interests`** → the interest's side milestone if
+  there is one, else `excursion`. Never park it as off-goal.
 - **Off-goal but interesting** (career, adjacent fields) → `excursion`.
-- **Off-goal, not useful now** → `parked` with a short reason.
+- **Off-goal, not useful now** → `parked` with a short reason that names what
+  it does not fit (goal, interests, platforms, budget).
 - **Cannot match the title to one concrete source** → `unresolved` with why;
   ask about these at the end.
 
-Show the learner a compact table (entry → decision → one-line reason) and
-adjust once.
+### Research alternatives
+
+Their list is not the whole market. For each milestone and each interest,
+search for the strongest free sources (courses, academies, official docs,
+well-known talks). Add the ones you would use as inbox entries with
+`source: claude` and a decision. Add notable ones you considered and did *not*
+pick as `source: claude`, `parked`, with the reason ("covered by …",
+"paid", "beginner level", "vendor not used") — so the learner sees what they
+might miss and can ask for it. At most about 15 suggestions in total; quality
+over volume. Only real URLs from search results.
+
+Show the learner a compact table (entry → decision → one-line reason), their
+entries and your suggestions marked apart, and adjust once.
 
 ## 3. Design the curriculum
 
@@ -93,6 +113,9 @@ adjust once.
 - Use the triaged collection: milestones their own entries can fill beat ones
   that need only web sources. Never add a milestone just because an entry
   exists.
+- Interests with their own room get one side milestone each (no `requires`
+  on the main path, `planned` until the learner's chosen share starts), with
+  a small concrete `check`. Interests as excursions only get no milestone.
 - `est_weeks` must fit `deadline` at `weekly_minutes`; if not, cut scope or
   say so.
 - `revision: 1`. Rationale: one short paragraph per milestone on why here, in
@@ -116,7 +139,9 @@ once before writing.
      `app_version` from the `skill-issue-app` meta tag in `assets/app.html`,
      `slug`).
    - One `inbox/<id>` per collected entry with `tag`, `title`, `url`, `note`,
-     `group`, `created_at`, and your `decision` / `reason`. Ids: `i001`, `i002` …
+     `group`, `created_at`, `source: learner`, and your `decision` / `reason`.
+     Ids: `i001`, `i002` … Your researched suggestions likewise with
+     `source: claude` and ids `s001` …
 4. Read `meta/curriculum` back once to confirm the write.
 
 ### Files or connector store

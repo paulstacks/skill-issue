@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a skill-issue learner repo against FORMAT.md v0.3.
+"""Validate a skill-issue learner repo against FORMAT.md v0.4.
 
 Usage: python3 scripts/validate.py <repo-dir>
 Exit code 0 = valid, 1 = errors found.
@@ -65,6 +65,9 @@ def check_goal(repo: Path) -> dict:
         err("goal.md", f"depth must be one of {sorted(DEPTHS)}")
     if g.get("credentials") and g["credentials"] not in CREDENTIALS:
         err("goal.md", f"credentials must be one of {sorted(CREDENTIALS)}")
+    it = g.get("interests")
+    if it is not None and not isinstance(it, list):
+        err("goal.md", "interests must be a list")
     tc = g.get("target_credentials")
     if tc is not None and not isinstance(tc, list):
         err("goal.md", "target_credentials must be a list")
@@ -270,7 +273,7 @@ def main() -> int:
         for e in errors:
             print("  -", e)
         return 1
-    print("✓ valid (skill-issue format v0.3)")
+    print("✓ valid (skill-issue format v0.4)")
     return 0
 
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>skill-issue</title>
-<meta name="skill-issue-app" content="1">
+<meta name="skill-issue-app" content="2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -89,7 +89,7 @@ textarea{width:100%;min-height:88px;border:1px solid var(--rule);border-radius:1
 .inb:first-of-type{border-top:0}
 .grp{padding:14px 20px 4px;font-family:"Red Hat Display";font-weight:700;font-size:16px;color:var(--mute)}
 .dec{font-size:13px;color:var(--mute);margin-top:2px}
-.dec.wait{color:var(--acc)}
+.dec.wait{color:var(--acc)}.sugg{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;background:var(--rule);vertical-align:2px}.want{border:1px solid var(--acc);color:var(--acc);background:none;border-radius:8px;min-height:36px;padding:0 10px;font-size:14px;margin-top:6px}
 .x{border:0;background:none;min-height:44px;min-width:44px;color:var(--mute)}
 .ms{padding:20px;border-top:1px solid var(--rule);display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px}
 .ms:first-child{border-top:0}
@@ -165,7 +165,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
    </form>
   </div>
   <h2 id="inboxHead">Your entries</h2>
-  <p class="note-line">Claude sorts new entries on the next run: into a milestone, into a week, as an optional excursion, or parked with a reason.</p>
+  <p class="note-line">Claude sorts new entries on the next run: into a milestone, into a week, as an optional excursion, or parked with a reason. Parked entries show what you might miss; tap “I want this” to have one reconsidered.</p>
   <div class="sheet" id="inboxList"></div>
  </section>
 
@@ -275,7 +275,9 @@ function renderInbox(){
  const open=S.inbox.filter(e=>!e.decision).length;
  $('inboxHead').textContent=S.inbox.length?`Your entries · ${S.inbox.length}${open?`, ${open} waiting`:''}`:'Your entries';
  $('inboxList').innerHTML=S.inbox.length?names.map(n=>`<div class="grp">${esc(n)}</div>`+groups[n].map(e=>{const[d,c]=decision(e.decision);
-  return `<div class="inb" data-id="${esc(e.id)}"><div class="fmt">${esc(e.tag)}</div><div><div>${link(e.url,e.title)}</div>${e.note?`<div class="dec">${esc(e.note)}</div>`:''}<div class="dec ${c}">${esc(d)}</div></div>
+  const parked=(e.decision||'').startsWith('parked');
+  const req=e.request==='include'?`<div class="dec wait">${e.request_resolution?'Claude: '+esc(e.request_resolution):'You asked for it. Claude reconsiders it on the next run.'}</div>`:(parked?`<button class="want" type="button" data-want="${esc(e.id)}">I want this</button>`:'');
+  return `<div class="inb" data-id="${esc(e.id)}"><div class="fmt">${esc(e.tag)}</div><div><div>${link(e.url,e.title)}${e.source==='claude'?'<span class="sugg">Suggested by Claude</span>':''}</div>${e.note?`<div class="dec">${esc(e.note)}</div>`:''}<div class="dec ${c}">${esc(d)}</div>${req}</div>
   <button class="x" type="button" data-del="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">✕</button></div>`}).join('')).join(''):'<div class="empty">Nothing collected yet. Add courses, certificates, videos or articles you want Claude to consider.</div>'}
 for(const id of ['fTag','bTag'])$(id).innerHTML=TAGS.map(t=>`<option value="${t}">${t}</option>`).join('');
 $('bTag').value='article';
@@ -302,7 +304,8 @@ function renderYou(){
  $('youBody').innerHTML=`<div class="grid2"><div class="sheet" style="padding:20px"><h3>Your goal</h3><p style="margin:8px 0 12px">${esc(g.outcome)}</p>
   <dl><dt>Level</dt><dd>${esc(g.level)} → ${esc(g.depth)}</dd><dt>Per week</dt><dd>${esc(g.weekly_minutes)} minutes</dd>
   ${g.deadline?`<dt>By</dt><dd>${esc(g.deadline)}</dd>`:''}<dt>Certificates</dt><dd>${esc(g.credentials)}${(g.target_credentials||[]).length?' · '+esc(g.target_credentials.join(', ')):''}</dd>
-  <dt>Languages</dt><dd>${esc((g.languages||[]).join(', '))}</dd></dl>
+  <dt>Languages</dt><dd>${esc((g.languages||[]).join(', '))}</dd>
+  ${(g.interests||[]).length?`<dt>Also into</dt><dd>${esc(g.interests.join(', '))}</dd>`:''}</dl>
   <div class="fb" aria-hidden="true">${Object.keys(FMT).map(k=>`<span style="width:${(+f[k]||0)*100}%;background:${FMTC[k]}"></span>`).join('')}</div>
   <div class="legend">${Object.keys(FMT).map(k=>`<span>${FMT[k]} ${Math.round((+f[k]||0)*100)}%</span>`).join('')}</div>
   <p class="note-line" style="margin-top:12px">To change your goal, ask Claude to rerun onboarding.</p></div>
@@ -328,6 +331,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.prop==='accept'){const{revision,milestones,rationale,left_out}=p;
    await write('meta/curriculum',()=>db.doc('meta/curriculum').set({revision,milestones,rationale:rationale||S.meta.curriculum?.rationale||'',left_out:left_out||S.meta.curriculum?.left_out||[]}))}
   write('meta/proposal',()=>db.doc('meta/proposal').update({status:b.dataset.prop==='accept'?'accepted':'rejected',decided_at:new Date().toISOString()}));return}
+ if(b.dataset.want){write('inbox/'+b.dataset.want,()=>db.doc('inbox/'+b.dataset.want).update({request:'include'}));return}
  if(b.dataset.del){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='✕'}},3000);return}
   write('inbox/'+b.dataset.del,()=>db.doc('inbox/'+b.dataset.del).delete());return}
  if(b.dataset.fix){const[k,i]=b.dataset.fix.split(':');const line=(S.meta.learner?.[k]||[])[+i];if(!line)return;
