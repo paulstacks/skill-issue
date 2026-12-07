@@ -11,7 +11,7 @@ models later) must read and write exactly these formats. Nothing else holds stat
 | `curriculum.md` | agent proposes, learner approves | only via pull request |
 | `weeks/YYYY-Www.md` | agent creates, learner fills feedback fields | new file via PR; feedback edited directly |
 | `state/learner.md` | agent | via PR, readable by learner |
-| `state/sources.jsonl` | agent | append-only, via PR |
+| `state/sources.jsonl` | `scripts/sync_sources.py` | rebuilt from `weeks/`, via PR |
 | `skill-issue.yml` | learner | runner config, edited directly |
 
 Rule: the agent never edits learner-owned fields. The learner's merge, rejection
@@ -107,26 +107,36 @@ No inferences without evidence.
 ## 5. `state/sources.jsonl`
 
 One JSON object per line, one line per recommendation ever made. Prevents repeats
-and lets the agent learn which source types work.
+and lets the agent learn which source types work. Derived data: rebuilt from
+`weeks/*.md` by `scripts/sync_sources.py`, never edited by hand.
 
 ```json
 {"url": "https://…", "title": "…", "format": "read", "week": "2026-W50", "item": "R1", "milestone": "M2", "status": "done", "rating": 4}
 ```
 
-`status` and `rating` are copied from the week file when the next week is generated.
+`status` and `rating` reflect the week file at the last sync (`rating` is `null` when empty).
+Lines whose week file no longer exists are kept.
 
 ## 6. `skill-issue.yml`
 
 Runner config, kept apart from the goal so the goal stays model-agnostic.
 
 ```yaml
-runner: claude-code
+runner: claude-code-web  # where the weekly run happens
 model: claude-opus-5-5
-search: web          # provider name; runner-specific
-schedule: "0 6 * * 1" # cron, UTC
+search: web              # provider name; runner-specific
+schedule: "0 6 * * 1"    # cron, UTC
 max_items: 6
-max_cost_usd: 1.50   # per run; runner aborts above this
 ```
+
+| Field | Required | Notes |
+|---|---|---|
+| `runner` | yes | `claude-code-web` (scheduled task on a Claude plan) or `claude-code` (local / CI) |
+| `model` | no | model the runner should use, if it lets you choose |
+| `search` | no | search provider; runner-specific |
+| `schedule` | no | cron, UTC. Documents the schedule; the runner's own scheduler is authoritative |
+| `max_items` | yes | upper bound of items per week |
+| `max_cost_usd` | no | only for runners billed per API call; the run stops above it |
 
 ## Versioning
 

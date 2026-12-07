@@ -11,7 +11,7 @@ talks and hands-on projects, each with a reason why it's next.
 
 You merge, comment or reject. That review is how it learns what works for you.
 
-> Status: early. Format spec v0.1 and example are in; the onboarding skill and the weekly runner are next.
+> Status: early. Format spec v0.1, onboarding and weekly skills are in; first real weeks are being run.
 
 ### One rule
 
@@ -40,22 +40,42 @@ goal.md ──► onboarding ──► curriculum.md   (milestones + prerequisit
 | `curriculum.md` | milestone graph | agent, via PR |
 | `weeks/` | one plan per week; tick off and rate items | agent creates, you fill in |
 | `state/` | what the agent thinks you know + every source it ever recommended | agent, via PR |
-| `skill-issue.yml` | model, schedule, cost cap per run | you |
+| `skill-issue.yml` | runner, model, schedule, items per week | you |
 
 Formats are specified in [FORMAT.md](FORMAT.md) and are model-agnostic.
 Claude runs it today; any runner that honours the format can replace it.
 
 See [`examples/ai-engineering`](examples/ai-engineering) for a filled-in repo.
 
+### Get started
+
+1. Fork this repo (private is fine) and open it in [Claude Code](https://claude.ai/code).
+2. Run `/skill-issue-onboard`. It interviews you, writes `goal.md` and
+   `curriculum.md`, and opens a PR. Merge it to approve the curriculum.
+3. Run `/skill-issue-weekly` once by hand to get your first week.
+
+The skills live in [`.claude/skills/`](.claude/skills), so every Claude Code
+session in your fork has them. Nothing to install.
+
+### Run it every week
+
+In Claude Code on the web, create a **scheduled task** on your fork:
+weekly, Monday morning, prompt `/skill-issue-weekly`. Each run starts a fresh
+session, opens the week's PR and stops if that week already exists.
+It runs on your Claude plan; no API key needed. See the
+[Claude Code on the web docs](https://code.claude.com/docs/en/claude-code-on-the-web).
+
 ### Costs
 
-Bring your own API key. Each weekly run stops at `max_cost_usd` in `skill-issue.yml`.
+Each run counts against your Claude plan's usage. A weekly run reads a few
+files and does a handful of web searches; `max_items` in `skill-issue.yml` keeps it small.
 
 ### Validate
 
 ```bash
 pip install pyyaml
 python3 scripts/validate.py examples/ai-engineering
+python3 scripts/sync_sources.py .   # rebuild state/sources.jsonl from weeks/
 ```
 
 **Learn the fundamentals, build the skills and understand the technology you are using.**

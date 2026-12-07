@@ -1,6 +1,5 @@
-runner: claude-code
-model: claude-opus-5-5
+runner: claude-code-web    # scheduled task in Claude Code on the web, runs on your Claude plan
+model: claude-opus-5-5     # set when you create the scheduled task
 search: web
-schedule: "0 6 * * 1"
+schedule: "0 6 * * 1"      # cron, UTC; mirror it in the scheduled task
 max_items: 6
-max_cost_usd: 1.50
