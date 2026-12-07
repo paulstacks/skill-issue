@@ -18,8 +18,25 @@ This is a conversation. Ask, listen, challenge, then write.
 Ask in small batches (use the question tool when you have one), never a wall
 of questions. Confirm instead of asking where you already know the answer.
 
-1. **Topic and outcome.** What should they be able to *do* at the end? Push for
-   an observable result ("ship an LLM app with evals"), not a feeling.
+How to offer options:
+- **Levels of one ladder** (each builds on the one before): show them as
+  numbered stages in ascending order, say in each label that it builds on the
+  previous one (e.g. "1 Foundations", "2 … (builds on 1)", "3 … (builds on 1–2)"),
+  and ask for the *target* stage — single choice.
+- **Options that do not exclude each other**: allow multiple selection.
+- Never mix the two in one question.
+
+1. **Topic and outcome.** Ask in two steps:
+   - *Target stage*, as a ladder for their topic. For AI engineering, e.g.:
+     1 Foundations (how LLMs work: tokens, attention, training, sampling) →
+     2 AI apps in production (retrieval, evals, monitoring; builds on 1) →
+     3 Expert in agentic AI (agents, tools, MCP, architecture; builds on 1–2).
+   - *What they want to use it for*, multiple choice (e.g. client consulting,
+     own products, automating their own work, career / employer).
+   Then turn both into one observable `outcome` ("design, build and evaluate
+   agentic systems for clients and justify the architecture") and confirm it.
+   The target stage includes the stages below it: the curriculum still covers
+   them, shortened where the learner already knows them.
 2. **Starting point.** What they know and use, what they tried and why it
    stalled. → `level`.
 3. **Depth.** `overview`, `working` or `expert`.
