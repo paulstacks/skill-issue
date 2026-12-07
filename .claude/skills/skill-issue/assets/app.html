@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>skill-issue</title>
+<meta name="skill-issue-app" content="1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study planner; clear, encouraging, no hype.
+   IDEA: a lab notebook's weekly sheet — one ruled list of work, ticked off by hand.
+   PICTURE: the week itself: large ruled item rows with tick, rating and note.
+   COLOUR and TYPE: oxford blue band, white sheet, magenta for "done" and the one result; Red Hat Display + Text.
+   LAYOUT: blue band with week title and progress meter, tabs, then the sheet; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#070f26);--sheet:light-dark(#fff,#0d1838);--ink:light-dark(#0b1f4b,#e8ecf7);
+--mute:light-dark(#56627f,#9aa6c4);--rule:light-dark(#dde3ef,#1d2a52);--band:#0b1f4b;--bandink:#fff;
+--acc:#e0115f;--accsoft:light-dark(#fde7ef,#3a0a20);--ok:light-dark(#0b1f4b,#c9d4f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{background:var(--band);color:var(--bandink);padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.wrap{max-width:1040px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;align-items:end}
+.kicker{font-size:14px;opacity:.8;margin:0 0 6px}
+h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+.sub{margin:8px 0 0;opacity:.85;font-size:16px}
+.meter{background:rgba(255,255,255,.08);border-radius:14px;padding:16px}
+.meter b{font-family:"Red Hat Display";font-size:clamp(28px,4vw,40px);white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.18);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.weeknav{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.weeknav select{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;min-height:44px;padding:0 10px;font-size:16px}
+.weeknav select option{color:#0b1f4b}
+nav.tabs{display:flex;gap:4px;margin-top:24px;overflow-x:auto}
+nav.tabs a{flex:none;text-decoration:none;padding:12px clamp(10px,2vw,16px);border-radius:10px 10px 0 0;color:#fff;opacity:.75;min-height:44px;font-weight:500}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:clamp(20px,3vw,36px) max(5vw,16px) 64px}
+.view[hidden]{display:none}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:14px}
+.note-line{color:var(--mute);font-size:14px;margin:0 0 16px}
+.item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:20px;border-top:1px solid var(--rule)}
+.item:first-child{border-top:0}
+.item.done .ttl{text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:2px}
+.item.skipped{opacity:.6}
+.fmt{font-family:"Red Hat Display";font-weight:700;font-size:14px}
+.min{font-size:28px;font-family:"Red Hat Display";font-weight:700;white-space:nowrap;line-height:1}
+.min small{font-size:14px;font-weight:500}
+.ttl{font-size:19px;font-weight:700;margin:0 0 4px;font-family:"Red Hat Display"}
+.ttl a{text-decoration-color:var(--rule);text-underline-offset:3px}
+.why{margin:0 0 10px;color:var(--mute)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:13px;border:1px solid var(--rule);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tag.hot{border-color:var(--acc);color:var(--acc)}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;min-height:44px;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--sheet)}
+.seg button.d[aria-pressed=true]{background:var(--acc);color:#fff}
+.stars{display:inline-flex}
+.stars button{border:0;background:none;width:40px;min-height:44px;font-size:22px;color:var(--rule);padding:0}
+.stars button.on{color:var(--acc)}
+.nt{flex:1 1 220px;min-height:44px;border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:transparent;font-size:16px}
+h2{font-size:24px;margin:32px 0 12px}
+.excursion{border:1px dashed var(--acc)}
+.review{display:grid;gap:12px;padding:20px;margin-top:24px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--sheet);padding:0 18px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:88px;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:transparent;font-size:16px}
+.banner{background:var(--accsoft);border:1px solid var(--acc);border-radius:14px;padding:16px 20px;margin-bottom:20px}
+.banner h3{font-size:19px;margin-bottom:6px}
+.diff{margin:10px 0;padding-left:20px}
+.empty{padding:32px 20px;text-align:center;color:var(--mute)}
+.state{color:var(--mute);font-size:14px;margin:0 0 12px}.state:empty{display:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.form{display:grid;gap:10px;padding:20px;align-content:start}.nw{white-space:nowrap}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.form input,.form select{min-height:44px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;background:transparent;font-size:16px;color:var(--ink)}
+.inb{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 20px;border-top:1px solid var(--rule)}
+.inb:first-of-type{border-top:0}
+.grp{padding:14px 20px 4px;font-family:"Red Hat Display";font-weight:700;font-size:16px;color:var(--mute)}
+.dec{font-size:13px;color:var(--mute);margin-top:2px}
+.dec.wait{color:var(--acc)}
+.x{border:0;background:none;min-height:44px;min-width:44px;color:var(--mute)}
+.ms{padding:20px;border-top:1px solid var(--rule);display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px}
+.ms:first-child{border-top:0}
+.mid{font-family:"Red Hat Display";font-weight:700;font-size:28px;line-height:1}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--rule)}
+.pill.active{background:var(--acc);color:#fff}
+.pill.done{background:var(--ink);color:var(--sheet)}
+.pill.dropped{text-decoration:line-through}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px}
+dt{color:var(--mute);font-size:14px}dd{margin:0}
+.lm li{margin-bottom:8px}
+.ev{color:var(--mute);font-size:14px}
+.lm button{border:0;background:none;color:var(--acc);font-size:14px;min-height:32px;padding:0 4px;text-decoration:underline}
+.fb{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0}
+.fb span{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:14px}
+@media(max-width:600px){.top{grid-template-columns:1fr}.item{grid-template-columns:1fr;gap:8px}.item .side{display:flex;gap:12px;align-items:baseline}.inb{grid-template-columns:minmax(0,1fr) auto}.inb .fmt{grid-column:1/-1}.ms{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <p class="kicker" id="kicker">skill-issue</p>
+    <h1 id="title">Your learning week</h1>
+    <p class="sub" id="sub">Loading your plan…</p>
+   </div>
+   <div class="meter" id="meter" hidden>
+    <div><b id="mDone">0</b> <span id="mOf">of 0 minutes done</span></div>
+    <div class="bar" aria-hidden="true"><i id="mBar"></i></div>
+    <div class="weeknav"><label for="weekSel" class="kicker" style="margin:0">Week</label><select id="weekSel"></select></div>
+   </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+   <a href="#week" data-v="week">This week</a>
+   <a href="#inbox" data-v="inbox">Inbox</a>
+   <a href="#curriculum" data-v="curriculum">Curriculum</a>
+   <a href="#you" data-v="you">About you</a>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <p class="state" id="state" role="status"></p>
+
+ <section class="view" id="v-week">
+  <div id="proposal"></div>
+  <div id="weekBody"></div>
+ </section>
+
+ <section class="view" id="v-inbox" hidden>
+  <div class="grid2">
+   <form class="sheet form" id="addForm">
+    <h3>Add to your inbox</h3>
+    <label>Title<input id="fTitle" required autocomplete="off"></label>
+    <div class="grid2" style="gap:10px">
+     <label>Kind<select id="fTag"></select></label>
+     <label>Group<input id="fGroup" list="groups" autocomplete="off" placeholder="e.g. Anthropic Academy"></label>
+    </div>
+    <label>Link (optional)<input id="fUrl" type="url" inputmode="url" placeholder="https://"></label>
+    <label>Note (optional)<input id="fNote" autocomplete="off"></label>
+    <div class="row"><button class="btn" type="submit">Add</button><span class="state" id="addState"></span></div>
+    <datalist id="groups"></datalist>
+   </form>
+   <form class="sheet form" id="bulkForm">
+    <h3>Paste a list</h3>
+    <label>One entry per line. Lines starting with ## start a group. Optional: - [course] Title | link | note
+     <textarea id="bulk" placeholder="## Anthropic Academy&#10;Claude Code 101&#10;- [certificate] Claude Certified Architect"></textarea></label>
+    <label>Kind for lines without one<select id="bTag"></select></label>
+    <div class="row"><button class="btn" type="submit">Add all</button><span class="state" id="bulkState"></span></div>
+   </form>
+  </div>
+  <h2 id="inboxHead">Your entries</h2>
+  <p class="note-line">Claude sorts new entries on the next run: into a milestone, into a week, as an optional excursion, or parked with a reason.</p>
+  <div class="sheet" id="inboxList"></div>
+ </section>
+
+ <section class="view" id="v-curriculum" hidden>
+  <div id="currBody"></div>
+ </section>
+
+ <section class="view" id="v-you" hidden>
+  <div id="youBody"></div>
+ </section>
+</main>
+<footer class="wrap"><div class="row"><button class="btn ghost" id="copyAll" type="button">Copy all data</button><span id="copyState"></span></div>
+<p>Private to you. Claude reads and writes this page's data on each weekly run.</p></footer>
+
+<script>{
+const FMT={read:'Read',watch:'Watch',listen:'Listen',do:'Do'};
+const FMTC={read:'#2f5fd0',watch:'#e0115f',listen:'#7a4fd6',do:'#0b1f4b'};
+const TAGS=['course','certificate','video','article','podcast','concept','tool','repo'];
+const SECTIONS=[['knows','Knows'],['struggles','Struggles with'],['prefers','Prefers'],['open_questions','Open questions']];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=(url,text)=>/^https:\/\//.test(url||'')?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`:esc(text);
+const S={meta:{},weeks:[],week:null,items:[],inbox:[],corr:[],loaded:false};
+let db=null,unItems=null;
+const queue={};
+function write(path,fn){const p=(queue[path]||Promise.resolve()).then(fn).catch(e=>{say('Could not save: '+(e&&e.message||e))});queue[path]=p;return p}
+function say(t){$('state').textContent=t}
+
+function isoMonday(wk){const m=/^(\d{4})-W(\d{2})$/.exec(wk||'');if(!m)return null;const y=+m[1],w=+m[2];
+ const j4=new Date(Date.UTC(y,0,4));const d=(j4.getUTCDay()+6)%7;const mon=new Date(j4);mon.setUTCDate(j4.getUTCDate()-d+(w-1)*7);return mon}
+function weekLabel(wk){const mon=isoMonday(wk);if(!mon)return wk;const sun=new Date(mon);sun.setUTCDate(mon.getUTCDate()+6);
+ const f=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'});return f(mon)+' – '+f(sun)}
+
+/* ---------- routing ---------- */
+function route(){const v=(location.hash||'#week').slice(1);const name=['week','inbox','curriculum','you'].includes(v)?v:'week';
+ for(const s of ['week','inbox','curriculum','you'])$('v-'+s).hidden=s!==name;
+ for(const a of document.querySelectorAll('nav.tabs a')){if(a.dataset.v===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+addEventListener('hashchange',route);route();
+
+/* ---------- render: header + week ---------- */
+function renderHeader(){
+ const g=S.meta.goal;
+ $('kicker').textContent=g?.topic?('skill-issue · '+g.topic):'skill-issue';
+ if(!S.week){$('meter').hidden=true;$('title').textContent=g?'No week planned yet':'Not set up yet';
+  $('sub').textContent=g?'Your first plan arrives with the next weekly run.':'Run the skill-issue onboarding in Claude to fill this page.';return}
+ const wk=S.weeks.find(w=>w.id===S.week)?.data||{};
+ $('title').innerHTML='Week '+(+S.week.split('-W')[1])+' · <span class="nw">'+esc(weekLabel(S.week))+'</span>';
+ $('sub').textContent=wk.changes||'';
+ const main=S.items.filter(i=>i.milestone!=='excursion');
+ const planned=main.reduce((a,i)=>a+(+i.minutes||0),0),done=main.filter(i=>i.status==='done').reduce((a,i)=>a+(+i.minutes||0),0);
+ $('meter').hidden=false;$('mDone').textContent=done;$('mOf').textContent=`of ${planned} minutes done`;
+ $('mBar').style.width=planned?Math.min(100,done/planned*100)+'%':'0';
+ const sel=$('weekSel');const opts=S.weeks.map(w=>`<option value="${esc(w.id)}"${w.id===S.week?' selected':''}>${esc(w.id)}</option>`).join('');
+ if(sel.innerHTML!==opts)sel.innerHTML=opts;
+}
+function itemHtml(it){
+ const st=it.status||'todo',r=+it.rating||0;
+ const tags=[it.milestone&&it.milestone!=='excursion'?`<span class="tag">${esc(it.milestone)}${milestoneTitle(it.milestone)}</span>`:'',
+  it.part?`<span class="tag hot">Part ${esc(it.part)}</span>`:''].join('');
+ return `<article class="item ${esc(st)}" data-id="${esc(it.id)}">
+  <div class="side"><div class="fmt" style="color:${FMTC[it.format]||'inherit'}">${esc(FMT[it.format]||it.format)}</div><div class="min">${esc(it.minutes)}<small> min</small></div></div>
+  <div><h3 class="ttl">${link(it.url,it.title)}</h3><p class="why">${esc(it.why)}</p>${tags?`<div class="tags">${tags}</div>`:''}
+   <div class="ctl">
+    <span class="seg" role="group" aria-label="Status">${['todo','done','skipped'].map(s=>`<button type="button" class="${s==='done'?'d':''}" data-act="status" data-v="${s}" aria-pressed="${st===s}">${s==='todo'?'To do':s==='done'?'Done':'Skipped'}</button>`).join('')}</span>
+    <span class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rate" data-v="${n}" class="${n<=r?'on':''}" aria-label="${n} of 5" aria-pressed="${n===r}">★</button>`).join('')}</span>
+    <input class="nt" data-act="note" value="${esc(it.note)}" placeholder="Note for Claude: too long, loved it, …" aria-label="Note">
+   </div></div></article>`}
+function milestoneTitle(id){const m=(S.meta.curriculum?.milestones||[]).find(x=>x.id===id);return m?' · '+esc(m.title):''}
+function renderWeek(){
+ renderHeader();renderProposal();
+ const body=$('weekBody');
+ if(!S.loaded){body.innerHTML='';return}
+ if(!S.week){body.innerHTML=`<div class="sheet empty">${S.meta.goal?'Nothing planned yet. The next weekly run writes your first week here.':'This page is empty until onboarding has run. In Claude, ask to run skill-issue onboarding and give it this page\'s link.'}</div>`;return}
+ const main=S.items.filter(i=>i.milestone!=='excursion'),ex=S.items.filter(i=>i.milestone==='excursion');
+ const wk=S.weeks.find(w=>w.id===S.week)?.data||{},rv=wk.review||{};
+ body.innerHTML=`<div class="sheet" id="items">${main.map(itemHtml).join('')||'<div class="empty">No items.</div>'}</div>
+ ${ex.length?`<h2>Optional excursion</h2><div class="sheet excursion">${ex.map(itemHtml).join('')}</div>`:''}
+ <div class="sheet review"><h3>How is this plan?</h3>
+  ${rv.state?`<p>You ${rv.state==='accepted'?'accepted':'rejected'} this plan${rv.comment?': “'+esc(rv.comment)+'”':''}. Claude reads this on the next run.</p>`:'<p class="note-line" style="margin:0">Your answer and your ratings shape next week.</p>'}
+  <textarea id="rvComment" placeholder="What should change? Too much, too easy, more building…">${esc(rv.comment)}</textarea>
+  <div class="row"><button class="btn" type="button" data-rv="accepted">Good plan</button><button class="btn ghost" type="button" data-rv="rejected">Not like this</button></div>
+ </div>`;
+}
+function renderProposal(){
+ const p=S.meta.proposal,box=$('proposal');
+ if(!p||p.status!=='pending'){box.innerHTML='';return}
+ const cur=S.meta.curriculum?.milestones||[],byId=Object.fromEntries(cur.map(m=>[m.id,m]));
+ const lines=(p.milestones||[]).map(m=>{const o=byId[m.id];
+  if(!o)return `<li>New: <b>${esc(m.id)}</b> ${esc(m.title)}</li>`;
+  if(m.status==='dropped'&&o.status!=='dropped')return `<li>Drop: <b>${esc(m.id)}</b> ${esc(m.title)}</li>`;
+  const ch=['title','outcome','check','credential','est_weeks'].filter(k=>JSON.stringify(m[k]??null)!==JSON.stringify(o[k]??null));
+  const rq=JSON.stringify(m.requires||[])!==JSON.stringify(o.requires||[]);
+  return ch.length||rq?`<li>Change <b>${esc(m.id)}</b>: ${esc([...ch,rq?'prerequisites':''].filter(Boolean).join(', '))}</li>`:''}).join('');
+ box.innerHTML=`<div class="banner"><h3>Claude suggests a change to your curriculum</h3><p style="margin:0">${esc(p.reason)}</p>
+  ${lines?`<ul class="diff">${lines}</ul>`:''}<div class="row"><button class="btn acc" type="button" data-prop="accept">Accept change</button><button class="btn ghost" type="button" data-prop="reject">Keep current</button></div></div>`}
+
+/* ---------- inbox ---------- */
+function decision(d){if(!d)return['Waiting for Claude to sort it','wait'];
+ if(/^M\d+$/.test(d)){const m=(S.meta.curriculum?.milestones||[]).find(x=>x.id===d);return['Planned for '+d+(m?' · '+m.title:''),'']}
+ const w=/^(\d{4}-W\d{2}) (R\d+)$/.exec(d);if(w)return['Scheduled in week '+(+w[1].split('-W')[1])+' ('+w[2]+')',''];
+ if(d==='done')return['Done',''];if(d==='excursion')return['Optional excursion when it fits',''];
+ if(d.startsWith('parked:'))return['Parked:'+d.slice(7),''];if(d.startsWith('unresolved:'))return['Claude needs more detail:'+d.slice(11),'wait'];return[d,'']}
+function renderInbox(){
+ const groups={};for(const e of S.inbox)(groups[e.group||'Ungrouped']||=[]).push(e);
+ const names=Object.keys(groups).sort((a,b)=>a==='Ungrouped'?1:b==='Ungrouped'?-1:a.localeCompare(b));
+ $('groups').innerHTML=names.filter(n=>n!=='Ungrouped').map(n=>`<option value="${esc(n)}">`).join('');
+ const open=S.inbox.filter(e=>!e.decision).length;
+ $('inboxHead').textContent=S.inbox.length?`Your entries · ${S.inbox.length}${open?`, ${open} waiting`:''}`:'Your entries';
+ $('inboxList').innerHTML=S.inbox.length?names.map(n=>`<div class="grp">${esc(n)}</div>`+groups[n].map(e=>{const[d,c]=decision(e.decision);
+  return `<div class="inb" data-id="${esc(e.id)}"><div class="fmt">${esc(e.tag)}</div><div><div>${link(e.url,e.title)}</div>${e.note?`<div class="dec">${esc(e.note)}</div>`:''}<div class="dec ${c}">${esc(d)}</div></div>
+  <button class="x" type="button" data-del="${esc(e.id)}" aria-label="Delete ${esc(e.title)}">✕</button></div>`}).join('')).join(''):'<div class="empty">Nothing collected yet. Add courses, certificates, videos or articles you want Claude to consider.</div>'}
+for(const id of ['fTag','bTag'])$(id).innerHTML=TAGS.map(t=>`<option value="${t}">${t}</option>`).join('');
+$('bTag').value='article';
+
+/* ---------- curriculum + you ---------- */
+function renderCurr(){
+ const c=S.meta.curriculum;
+ if(!c){$('currBody').innerHTML='<div class="sheet empty">No curriculum yet. Onboarding writes it.</div>';return}
+ const ms=c.milestones||[];
+ $('currBody').innerHTML=`<p class="note-line">Revision ${esc(c.revision)} · ${ms.filter(m=>m.status==='done').length} of ${ms.filter(m=>m.status!=='dropped').length} milestones done</p>
+ <div class="sheet">${ms.map(m=>`<div class="ms"><div class="mid">${esc(m.id)}</div><div>
+  <h3 class="ttl">${esc(m.title)} <span class="pill ${esc(m.status)}">${esc(m.status)}</span></h3>
+  <dl><dt>You can</dt><dd>${esc(m.outcome)}</dd><dt>Check</dt><dd>${esc(m.check)}</dd>
+  ${m.credential?`<dt>Certificate</dt><dd>${esc(m.credential)}</dd>`:''}
+  ${(m.requires||[]).length?`<dt>After</dt><dd>${esc(m.requires.join(', '))}</dd>`:''}
+  ${m.est_weeks?`<dt>About</dt><dd>${esc(m.est_weeks)} weeks</dd>`:''}</dl></div></div>`).join('')}</div>
+ ${c.rationale?`<h2>Why this order</h2><div class="sheet" style="padding:20px">${esc(c.rationale).replace(/\n/g,'<br>')}</div>`:''}
+ ${(c.left_out||[]).length?`<h2>Left out on purpose</h2><div class="sheet" style="padding:8px 20px"><ul>${c.left_out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`}
+function renderYou(){
+ const g=S.meta.goal,l=S.meta.learner||{};
+ if(!g){$('youBody').innerHTML='<div class="sheet empty">Onboarding fills this in.</div>';return}
+ const f=g.formats||{};
+ const open=S.corr.filter(c=>c.status!=='done');
+ $('youBody').innerHTML=`<div class="grid2"><div class="sheet" style="padding:20px"><h3>Your goal</h3><p style="margin:8px 0 12px">${esc(g.outcome)}</p>
+  <dl><dt>Level</dt><dd>${esc(g.level)} → ${esc(g.depth)}</dd><dt>Per week</dt><dd>${esc(g.weekly_minutes)} minutes</dd>
+  ${g.deadline?`<dt>By</dt><dd>${esc(g.deadline)}</dd>`:''}<dt>Certificates</dt><dd>${esc(g.credentials)}${(g.target_credentials||[]).length?' · '+esc(g.target_credentials.join(', ')):''}</dd>
+  <dt>Languages</dt><dd>${esc((g.languages||[]).join(', '))}</dd></dl>
+  <div class="fb" aria-hidden="true">${Object.keys(FMT).map(k=>`<span style="width:${(+f[k]||0)*100}%;background:${FMTC[k]}"></span>`).join('')}</div>
+  <div class="legend">${Object.keys(FMT).map(k=>`<span>${FMT[k]} ${Math.round((+f[k]||0)*100)}%</span>`).join('')}</div>
+  <p class="note-line" style="margin-top:12px">To change your goal, ask Claude to rerun onboarding.</p></div>
+  <div class="sheet lm" style="padding:20px"><h3>What Claude thinks about you</h3>
+  ${SECTIONS.map(([k,t])=>`<h4 style="margin:16px 0 6px">${t}</h4><ul style="padding-left:20px;margin:0">${(l[k]||[]).map((x,i)=>`<li>${esc(x.text)} <span class="ev">(${esc(x.evidence)})</span> <button type="button" data-fix="${k}:${i}">not right?</button></li>`).join('')||'<li class="ev">Nothing yet.</li>'}</ul>`).join('')}
+  <div id="fixBox"></div>
+  ${open.length?`<p class="note-line" style="margin-top:16px">${open.length} correction${open.length>1?'s':''} waiting for the next run.</p>`:''}</div></div>`}
+
+function renderAll(){renderWeek();renderInbox();renderCurr();renderYou()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||!db)return;
+ const art=b.closest('.item');
+ if(art&&b.dataset.act){const id=art.dataset.id,it=S.items.find(i=>i.id===id);if(!it)return;
+  let patch=null;
+  if(b.dataset.act==='status'&&it.status!==b.dataset.v)patch={status:b.dataset.v};
+  if(b.dataset.act==='rate'){const n=+b.dataset.v;patch={rating:it.rating===n?null:n}}
+  if(patch)write(`weeks/${S.week}/items/${id}`,()=>db.doc(`weeks/${S.week}/items/${id}`).update(patch));return}
+ if(b.dataset.rv){const comment=$('rvComment').value.trim();
+  write('weeks/'+S.week,()=>db.doc('weeks/'+S.week).update({review:{state:b.dataset.rv,comment,at:new Date().toISOString()}}));return}
+ if(b.dataset.prop){const p=S.meta.proposal;if(!p)return;
+  if(b.dataset.prop==='accept'){const{revision,milestones,rationale,left_out}=p;
+   await write('meta/curriculum',()=>db.doc('meta/curriculum').set({revision,milestones,rationale:rationale||S.meta.curriculum?.rationale||'',left_out:left_out||S.meta.curriculum?.left_out||[]}))}
+  write('meta/proposal',()=>db.doc('meta/proposal').update({status:b.dataset.prop==='accept'?'accepted':'rejected',decided_at:new Date().toISOString()}));return}
+ if(b.dataset.del){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='✕'}},3000);return}
+  write('inbox/'+b.dataset.del,()=>db.doc('inbox/'+b.dataset.del).delete());return}
+ if(b.dataset.fix){const[k,i]=b.dataset.fix.split(':');const line=(S.meta.learner?.[k]||[])[+i];if(!line)return;
+  $('fixBox').innerHTML=`<form id="fixForm" class="form" style="padding:16px 0 0"><label>What is wrong with “${esc(line.text)}”?<textarea id="fixText" required></textarea></label>
+   <div class="row"><button class="btn" type="submit">Send to Claude</button><button class="btn ghost" type="button" id="fixCancel">Cancel</button></div></form>`;
+  $('fixForm').dataset.k=k;$('fixForm').dataset.line=line.text;$('fixText').focus();return}
+ if(b.id==='fixCancel'){$('fixBox').innerHTML='';return}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.act==='note'){const id=t.closest('.item').dataset.id,it=S.items.find(i=>i.id===id);const v=t.value.trim();
+  if(it&&(it.note||'')!==v)write(`weeks/${S.week}/items/${id}`,()=>db.doc(`weeks/${S.week}/items/${id}`).update({note:v}))}
+ if(t.id==='weekSel'){S.week=t.value;subscribeItems()}
+});
+document.addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return;const f=e.target;
+ if(f.id==='addForm'){const title=$('fTitle').value.trim();if(!title)return;const url=$('fUrl').value.trim();
+  await db.collection('inbox').add({tag:$('fTag').value,title,url:/^https?:\/\//.test(url)?url:'',note:$('fNote').value.trim(),group:$('fGroup').value.trim(),created_at:new Date().toISOString()})
+   .then(()=>{$('addState').textContent='Added.';$('fTitle').value='';$('fUrl').value='';$('fNote').value=''}).catch(err=>{$('addState').textContent='Not saved: '+(err.message||err)});return}
+ if(f.id==='bulkForm'){const lines=$('bulk').value.split('\n');let group='',n=0;const rows=[];
+  for(let raw of lines){const l=raw.trim();if(!l)continue;if(l.startsWith('##')){group=l.replace(/^#+\s*/,'');continue}
+   const m=/^[-*]?\s*(?:\[([a-z]+)\]\s*)?(.+)$/.exec(l);const parts=m[2].split(/\s*\|\s*/);
+   rows.push({tag:TAGS.includes(m[1])?m[1]:$('bTag').value,title:parts[0],url:/^https?:\/\//.test(parts[1]||'')?parts[1]:'',note:parts[2]||'',group,created_at:new Date().toISOString()})}
+  for(const r of rows){try{await db.collection('inbox').add(r);n++;$('bulkState').textContent=`Adding… ${n}/${rows.length}`}catch(err){$('bulkState').textContent='Stopped: '+(err.message||err);return}}
+  $('bulkState').textContent=`Added ${n}.`;$('bulk').value='';return}
+ if(f.id==='fixForm'){const comment=$('fixText').value.trim();if(!comment)return;
+  await db.collection('corrections').add({section:f.dataset.k,line:f.dataset.line,comment,status:'open',created_at:new Date().toISOString()}).catch(err=>say('Not saved: '+(err.message||err)));
+  $('fixBox').innerHTML='<p class="note-line" style="margin-top:12px">Sent. Claude fixes it on the next run.</p>'}
+});
+$('copyAll').addEventListener('click',async()=>{
+ const data={meta:S.meta,weeks:S.weeks.map(w=>({id:w.id,...w.data})),items_of_shown_week:S.items,inbox:S.inbox,corrections:S.corr};
+ try{await navigator.clipboard.writeText(JSON.stringify(data,null,2));$('copyState').textContent='Copied.'}catch{$('copyState').textContent='Copy was blocked by the browser.'}});
+
+/* ---------- data ---------- */
+const rows=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));
+function subscribeItems(){
+ if(unItems)unItems();S.items=[];renderWeek();if(!S.week)return;
+ unItems=db.collection(`weeks/${S.week}/items`).onSnapshot(s=>{S.items=rows(s).sort((a,b)=>(a.order??99)-(b.order??99)||a.id.localeCompare(b.id,undefined,{numeric:true}));renderWeek()},err)}
+function err(e){say('Could not load: '+(e&&e.message||e))}
+const timer=setTimeout(()=>say('Your data cannot be reached yet. It may be out of date.'),10000);
+claude.use('db').then(d=>{
+ if(!d){clearTimeout(timer);say('This page cannot reach its data here. Open it on claude.ai while signed in.');return}
+ db=d;let first=true;
+ db.collection('meta').onSnapshot(s=>{S.meta=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));
+  if(!s.metadata.fromCache){clearTimeout(timer);if(first){say('');first=false}}S.loaded=true;renderAll()},err);
+ db.collection('weeks').onSnapshot(s=>{S.weeks=s.docs.map(x=>({id:x.id,data:x.data()})).sort((a,b)=>b.id.localeCompare(a.id));
+  const keep=S.week&&S.weeks.some(w=>w.id===S.week);if(!keep){S.week=S.weeks[0]?.id||null;subscribeItems()}else renderWeek()},err);
+ db.collection('inbox').onSnapshot(s=>{S.inbox=rows(s).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));renderInbox()},err);
+ db.collection('corrections').onSnapshot(s=>{S.corr=rows(s);renderYou()},err);
+});
+}</script>
+</body>
+</html>

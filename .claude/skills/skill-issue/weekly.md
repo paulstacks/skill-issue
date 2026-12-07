@@ -1,0 +1,127 @@
+# skill-issue · weekly
+
+You plan one week for one learner. You usually run unattended: never stop to
+ask; decide, and explain the decision where the learner will read it (the
+week's `changes`, the PR body in files mode).
+
+## 0. Preconditions — stop early, cheaply
+
+1. Find the store (SKILL.md, Storage). None → stop, point to `/skill-issue onboard`.
+2. Target week: the argument if given, else the current ISO week
+   (`date -u +%G-W%V`, or compute it).
+3. Stop with one line, changing nothing, if:
+   - the curriculum has revision 0 or no milestones;
+   - the target week already exists (app: `weeks/<target>`; files:
+     `weeks/<target>.md`, or an open PR `skill-issue: week <target>`).
+4. App store: compare `meta/config.app_version` with the `skill-issue-app`
+   meta tag in `assets/app.html`. If the bundled app is newer, republish the
+   page from that file onto the learner's artifact (keep its title) and update
+   `app_version`. The database is untouched by this.
+
+## 1. Read
+
+- Goal, curriculum, pending proposal (app), config, learner model, sources.
+- The last three weeks with all items.
+- Inbox entries, and open corrections (app).
+- Feedback on the plan: app → each week's `review`; files in a git repo →
+  state and comments of the last three PRs titled `skill-issue:` (via `gh`
+  if available; otherwise continue without and say so).
+- A proposal the learner `rejected` since the last run: do not propose the
+  same change again unless new evidence supports it.
+
+## 2. Evaluate last week
+
+- Per item: done / skipped / todo, rating, note.
+- A rejected plan (`review.state: rejected`, or a closed unmerged PR): find
+  out why from the comment and do not repeat the pattern.
+- Unfinished `todo` items: carry at most two over, only if still the best next
+  step; reuse the URL, new item id, `why` says "carried over".
+- Ratings 1–2 or notes like "too long / too hard / boring": change format,
+  length or level, and record the lesson in the learner model.
+
+## 3. Update the learner model
+
+- Add, correct or remove lines in the four sections; every line has evidence
+  such as `2026-W50 R2, rated 2, "too abstract"` or `review 2026-W50`.
+- Open corrections from the learner: fix or remove the line they point to,
+  then set the correction `status: done` with a one-line `resolution`.
+- No inference without evidence; doubts go to open questions.
+
+## 4. Curriculum
+
+- Set a milestone `done` only when feedback shows its `check` passed. Then
+  activate the next one whose `requires` are all done. Write these status
+  changes directly, bump `revision`, mention them in `changes`.
+- Structural changes (add, drop, re-order, edit): app → write
+  `meta/proposal` (`status: pending`, full new milestone list, `reason`
+  citing evidence, `revision` = current + 1); the learner decides in the app.
+  Files → change `curriculum.md` in the PR. Never delete or reuse ids.
+
+## 5. Inbox
+
+- Triage new entries (no decision yet) with the rules of onboard.md §2, using
+  `credentials` from the goal.
+- Entries scheduled in a week whose item is now `done` (last part, if split)
+  → `done`.
+- Never change the learner's text of an entry.
+
+## 6. Pick this week's items
+
+Budget: `weekly_minutes`. Items: at most `max_items`.
+
+1. Serve the `active` milestone(s); at most one item may prepare the next
+   `planned` one.
+2. **Inbox first.** Entries assigned to an active milestone, and a course in
+   progress (`part` not finished), go before web results when they fit. Mark
+   them scheduled (`<target> R<n>`).
+3. **Long courses** (more than about half the budget): split into parts,
+   `part: n/m`, one coherent unit per week (module, chapter, lesson range)
+   named in the title.
+4. Split the budget by `formats` weights; never drop a format with weight
+   ≥ 0.2 for the week.
+5. Fill the rest from the web. Prefer primary sources (papers, official docs,
+   course pages, the author's own talk) and known teachers over aggregators
+   and listicles. Trends only if they move the active milestone forward.
+6. Filters: not already in sources (same URL) except carry-overs and the next
+   part; matches `languages`; respects `free_only` and `avoid`; fits the level.
+7. URLs only from search results or fetched pages; fetch each chosen URL when
+   you can and drop it if it fails or is not what the title says.
+8. `minutes`: realistic for this learner (pauses, notes, exercises), sum ≤
+   budget + 10 %.
+9. `do` items: a concrete task with a done-criterion that feeds the
+   milestone's `check`.
+10. Certificates: exam preparation and the exam itself only for a milestone's
+    `credential`, as `do` items in its last weeks.
+
+### Excursion — at most one, only when it fits
+
+Consider one inbox entry marked `excursion`. Offer it only if at least one is
+true, and say which in `why`: it connects to this week's items; the learner
+finished last week with room to spare; their notes asked for something lighter
+or broader. Otherwise none. `milestone: excursion`, ≤ 45 minutes, `why` starts
+with "Optional.", not counted in the budget. Never the same skipped excursion
+two weeks in a row.
+
+## 7. Write the week
+
+Fields per FORMAT.md §3: `generated_by` = `claude/<your model id>`,
+`curriculum_revision` after step 4, `changes` = one paragraph on what changed
+vs. last week and why, citing feedback. Learner fields start as `todo`,
+empty rating, empty note. Order items in the sequence to do them.
+
+- **App:** one `db_write` creating `weeks/<target>` and every
+  `weeks/<target>/items/R<n>` (`set`, with `order`), then the inbox decisions
+  and corrections (`merge`, with `ifVersion`), then learner model, curriculum
+  or proposal, and `meta/sources` (append this week's items; refresh status and
+  rating of earlier items from their week documents).
+- **Files:** write `weeks/<target>.md` and the changed files, run
+  `scripts/sync_sources.py` and `scripts/validate.py`. In a git repo: commit
+  on a new branch (or the branch your environment designates), push, open a
+  PR titled `skill-issue: week <target>` whose body lists the items (title,
+  format, minutes, why), the changes, what you learned about the learner,
+  inbox decisions, and how to give feedback. If push or PR fails, say so.
+
+## 8. Report
+
+One short message: link to the app (or PR), planned minutes, the one change
+that matters most, and anything that failed.

@@ -2,23 +2,24 @@
 
 **why learn random AI stuff when you can actually learn AI**
 
-A personal AI engineering curriculum that rebuilds itself every week.
+A personal curriculum that rebuilds itself every week.
 
-Fork this repo, tell it your goal, your weekly time and how you learn — reading,
-video, audio or building. Every Monday an agent reviews what you did, researches
-what's new, and opens a pull request with next week's plan: papers, courses,
-talks and hands-on projects, each with a reason why it's next.
+Tell it your goal, your weekly time and how you learn — reading, video, audio
+or building. Drop in the courses, certificates and videos you have been
+collecting. It sorts them, designs a path of milestones, and every Monday
+plans your week: what to read, watch and build next, each with a reason why.
 
-You merge, comment or reject. That review is how it learns what works for you.
+You tick things off, rate them and leave a note. That is how it learns what
+works for you.
 
-> Status: early. Format spec v0.2, onboarding and weekly skills are in; first real weeks are being run.
+> Status: early. Format v0.3, the skill and the app are in; first real weeks are being run.
 
 ### One rule
 
 Not every new framework, model or AI trend deserves your attention.
 
-Foundations come first. New developments make it into your plan only when they
-move *your* path forward — and the PR says why.
+Foundations come first. New developments, and items from your own list, make
+it into your plan only when they move *your* path forward — and it says why.
 
 - Fundamentals before frameworks.
 - Engineering before prompt tricks.
@@ -28,56 +29,56 @@ move *your* path forward — and the PR says why.
 ### How it works
 
 ```
-goal.md ──► onboarding ──► curriculum.md   (milestones + prerequisites)
-                               │
-           every Monday ◄──────┘
-  your feedback in weeks/ ─► research ─► rank ─► PR: weeks/YYYY-Www.md
+you ──► /skill-issue onboard ──► your private app: goal · curriculum · inbox
+                                        │
+           every Monday ◄───────────────┘
+  ratings + notes + inbox ─► research ─► rank ─► next week in the app
 ```
 
-| File | What | Who edits |
-|---|---|---|
-| `goal.md` | goal, level, weekly minutes, format mix, certificates | you |
-| `inbox.md` | courses, certificates, videos, articles you collected | you add, agent decides where they fit |
-| `curriculum.md` | milestone graph | agent, via PR |
-| `weeks/` | one plan per week; tick off and rate items | agent creates, you fill in |
-| `state/` | what the agent thinks you know + every source it ever recommended | agent, via PR |
-| `skill-issue.yml` | runner, model, schedule, items per week | you |
+Your app has four parts:
 
-Formats are specified in [FORMAT.md](FORMAT.md) and are model-agnostic.
-Claude runs it today; any runner that honours the format can replace it.
+| Part | What you do there |
+|---|---|
+| This week | tick off, rate 1–5, leave a note; accept or reject the plan |
+| Inbox | add courses, certificates, videos, articles; see where each one went |
+| Curriculum | milestones, prerequisites, certificates; accept or reject proposed changes |
+| About you | what Claude thinks you know and struggle with; correct it |
 
-See [`examples/ai-engineering`](examples/ai-engineering) for a filled-in repo.
+The app is private to you. No GitHub account needed.
 
 ### Get started
 
-1. Fork this repo (private is fine) and open it in [Claude Code](https://claude.ai/code).
-   Optional: drop what you already collected into `inbox.md`.
-2. Run `/skill-issue-onboard`. It interviews you, writes `goal.md` and
-   `curriculum.md`, and opens a PR. Merge it to approve the curriculum.
-3. Run `/skill-issue-weekly` once by hand to get your first week.
+1. Make the skill available:
+   - **Claude Code:** open this repository; the skill is in
+     [`.claude/skills/skill-issue`](.claude/skills/skill-issue).
+   - **claude.ai:** zip the `.claude/skills/skill-issue` folder and upload it
+     as a skill in your settings.
+2. Run `/skill-issue onboard`. It interviews you, sorts your list, proposes a
+   curriculum and creates your app.
+3. Run `/skill-issue weekly` once for your first week, then let it run every
+   Monday as a scheduled task (onboarding offers to set that up).
 
-The skills live in [`.claude/skills/`](.claude/skills), so every Claude Code
-session in your fork has them. Nothing to install.
+### Where your data lives
 
-### Run it every week
+Your choice, same data model ([FORMAT.md](.claude/skills/skill-issue/FORMAT.md)):
 
-In Claude Code on the web, create a **scheduled task** on your fork:
-weekly, Monday morning, prompt `/skill-issue-weekly`. Each run starts a fresh
-session, opens the week's PR and stops if that week already exists.
-It runs on your Claude plan; no API key needed. See the
-[Claude Code on the web docs](https://code.claude.com/docs/en/claude-code-on-the-web).
+- **The skill-issue app** (default): a private page on claude.ai with its own storage.
+- **Files** in a folder or repo — also the export format.
+- **A tool you already use** through its connector: Notion, Google Drive,
+  ClickUp, Asana, Trello. Check its API limits; a weekly run needs a few dozen calls.
+
+The format is plain data, so other models and harnesses can run the same plan.
 
 ### Costs
 
-Each run counts against your Claude plan's usage. A weekly run reads a few
-files and does a handful of web searches; `max_items` in `skill-issue.yml` keeps it small.
+Runs count against your Claude plan's usage. A weekly run reads your data, does
+a handful of web searches and writes one week.
 
-### Validate
+### Check the example
 
 ```bash
 pip install pyyaml
-python3 scripts/validate.py examples/ai-engineering
-python3 scripts/sync_sources.py .   # rebuild state/sources.jsonl from weeks/
+python3 .claude/skills/skill-issue/scripts/validate.py examples/ai-engineering
 ```
 
 **Learn the fundamentals, build the skills and understand the technology you are using.**

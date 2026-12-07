@@ -1,7 +1,15 @@
-# skill-issue file format — v0.2
+# skill-issue format — v0.3
 
-The files in a learner's repo are the contract. Any runner (Claude today, other
-models later) must read and write exactly these formats. Nothing else holds state.
+This is the data contract. Any runner (Claude today, other models or harnesses
+later) must read and write exactly this data. Nothing else holds state.
+
+It can be stored in two ways, with the same fields and the same ownership:
+
+- **App storage** (default, §8): documents in the learner's private skill-issue
+  app on claude.ai. The learner ticks, rates and comments in the app.
+- **Files** (§1–§7): Markdown and JSONL files in a folder (a repo, a Drive
+  folder, a local directory). Also the export format, and the base for
+  connector-backed stores such as Notion, ClickUp, Asana or Trello.
 
 ## Ownership
 
@@ -104,7 +112,7 @@ GitHub web editor on a phone:
   `url` may then appear again in later weeks with the next part.
 - **Excursion:** at most one item per week with `milestone: excursion`. Optional
   for the learner, ≤ 45 minutes, not counted in the budget. Only offered when it
-  fits this week (see the weekly skill); comes from `inbox.md`.
+  fits this week (see weekly.md); comes from `inbox.md`.
 - **Learner fields:** `status` (`todo` · `done` · `skipped`), `rating` (1–5 or empty),
   `note` (free text or empty). The agent writes them empty / `todo` and never changes them afterwards.
 
@@ -170,18 +178,51 @@ max_items: 6
 
 | Field | Required | Notes |
 |---|---|---|
-| `runner` | yes | `claude-code-web` (scheduled task on a Claude plan) or `claude-code` (local / CI) |
+| `runner` | yes | `claude-app` (app storage, §8), `claude-code-web` / `claude-code` (files), or `<connector>` (e.g. `notion`) |
 | `model` | no | model the runner should use, if it lets you choose |
 | `search` | no | search provider; runner-specific |
 | `schedule` | no | cron, UTC. Documents the schedule; the runner's own scheduler is authoritative |
 | `max_items` | yes | upper bound of items per week |
 | `max_cost_usd` | no | only for runners billed per API call; the run stops above it |
 
+## 8. App storage
+
+One private artifact per learner, built from
+`assets/app.html` in this folder. Its database holds:
+
+| Path | Fields | Written by |
+|---|---|---|
+| `meta/goal` | all `goal.md` fields, plus `context` (the body text) | onboarding (with the learner) |
+| `meta/curriculum` | `revision`, `milestones` (§2), `rationale`, `left_out` (list of strings) | onboarding; agent for status changes; the app when the learner accepts a proposal |
+| `meta/proposal` | `status` (`pending` · `accepted` · `rejected`), `reason`, `revision`, `milestones`, `rationale`, `left_out`, `created_at`, `decided_at` | agent creates; the app sets `status` |
+| `meta/learner` | `knows`, `struggles`, `prefers`, `open_questions`: lists of `{text, evidence}` | agent |
+| `meta/sources` | `items`: list of §6 objects | agent, rebuilt each run |
+| `meta/config` | §7 fields, plus `app_version`, `slug`, `trigger_id` | onboarding, agent |
+| `weeks/<YYYY-Www>` | §3 frontmatter fields, plus `review: {state, comment, at}` | agent; `review` by the app |
+| `weeks/<YYYY-Www>/items/<R1>` | §3 item fields, plus `order` (int) | agent creates; `status`, `rating`, `note` by the app |
+| `inbox/<id>` | `tag`, `title`, `url`, `note`, `group`, `created_at`; `decision`, `reason` | the app (learner); `decision`, `reason` by the agent |
+| `corrections/<id>` | `section`, `line`, `comment`, `status` (`open` · `done`), `created_at`, `resolution` | the app (learner); `status`, `resolution` by the agent |
+
+Rules:
+
+- One document per item and per inbox entry, so the learner and the agent
+  never overwrite each other. The agent writes item and inbox documents with
+  `merge` and only its own fields, never `set` on a document that exists.
+- `decision` uses the values of §4 without the arrow; the reason of `parked:`
+  and `unresolved:` goes into `reason` as well.
+- Structural curriculum changes (add, drop, re-order, edit a milestone) go to
+  `meta/proposal` and only take effect when the learner accepts them in the app.
+  Status changes (`active` → `done`, next one → `active`) the agent writes to
+  `meta/curriculum` directly, with a `revision` bump and a line in `changes`.
+- Database rules: read and write `owner` only. The app is private to the learner.
+
 ## Versioning
 
-This spec is `v0.2`. Breaking changes bump the minor version until 1.0 and
+This spec is `v0.3`. Breaking changes bump the minor version until 1.0 and
 ship with a migration note. `scripts/validate.py` checks a repo against it.
 
 **v0.1 → v0.2:** add `credentials` to `goal.md` (use `none` if unsure). New and
 optional: `inbox.md`, `target_credentials`, milestone `credential`, item `part`,
 `milestone: excursion`.
+
+**v0.2 → v0.3:** no field changes; adds app storage (§8) as the default.
