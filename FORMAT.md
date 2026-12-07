@@ -1,0 +1,134 @@
+# skill-issue file format — v0.1
+
+The files in a learner's repo are the contract. Any runner (Claude today, other
+models later) must read and write exactly these formats. Nothing else holds state.
+
+## Ownership
+
+| File | Owner | Changed how |
+|---|---|---|
+| `goal.md` | learner | edited directly |
+| `curriculum.md` | agent proposes, learner approves | only via pull request |
+| `weeks/YYYY-Www.md` | agent creates, learner fills feedback fields | new file via PR; feedback edited directly |
+| `state/learner.md` | agent | via PR, readable by learner |
+| `state/sources.jsonl` | agent | append-only, via PR |
+| `skill-issue.yml` | learner | runner config, edited directly |
+
+Rule: the agent never edits learner-owned fields. The learner's merge, rejection
+or comments on the weekly PR are feedback too.
+
+---
+
+## 1. `goal.md`
+
+YAML frontmatter + free-text body (context, motivation, what was tried before).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `topic` | string | yes | e.g. "AI automation consulting" |
+| `outcome` | string | yes | what the learner can *do* when finished |
+| `level` | enum | yes | `none` · `beginner` · `intermediate` · `advanced` |
+| `depth` | enum | yes | `overview` · `working` · `expert` |
+| `weekly_minutes` | int | yes | time budget per week, 15–1200 |
+| `formats` | map | yes | weights for `read`, `watch`, `listen`, `do`; must sum to 1.0 |
+| `languages` | list | yes | ISO codes, e.g. `[en, de]` |
+| `deadline` | date | no | YYYY-MM-DD |
+| `free_only` | bool | no | default `false`; `true` excludes paywalled sources |
+| `avoid` | list | no | sources, authors or topics to exclude |
+
+## 2. `curriculum.md`
+
+Frontmatter holds the milestone graph; body holds the rationale.
+`requires` makes it a DAG — the basis for a later graph view.
+
+| Field | Type | Required |
+|---|---|---|
+| `revision` | int | yes, incremented on every accepted change |
+| `milestones` | list | yes, ≥1 |
+
+Each milestone:
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `id` | string | yes | `M1`, `M2`, … unique, never reused |
+| `title` | string | yes | |
+| `outcome` | string | yes | observable result |
+| `check` | string | yes | how mastery is verified (quiz, project, explain-back) |
+| `requires` | list | no | ids of prerequisite milestones; no cycles |
+| `status` | enum | yes | `planned` · `active` · `done` · `dropped` |
+| `est_weeks` | int | no | |
+
+Structure is stable; items change weekly. Dropping a milestone sets
+`status: dropped` with a reason in the body — ids are never deleted.
+
+## 3. `weeks/YYYY-Www.md`
+
+ISO week in the file name, e.g. `weeks/2026-W50.md`.
+
+Frontmatter:
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `week` | string | yes | must match file name |
+| `budget_minutes` | int | yes | copied from goal at generation time |
+| `generated_by` | string | yes | runner + model, e.g. `claude-code/claude-opus-5-5` |
+| `curriculum_revision` | int | yes | revision the week was planned against |
+| `changes` | string | no | one paragraph: what changed vs. last week and why |
+
+Body: one block per item. Strict shape, parseable line by line, editable in the
+GitHub web editor on a phone:
+
+```markdown
+## [R1] Title of the piece
+- url: https://…
+- format: read
+- minutes: 25
+- milestone: M2
+- why: one sentence on why this, now, for this learner
+- status: todo
+- rating:
+- note:
+```
+
+- Item id: `[R<n>]`, unique within the week.
+- `format`: `read` · `watch` · `listen` · `do`.
+- `minutes`: integer; the sum of all items must stay within `budget_minutes` (+10 %).
+- `milestone`: an `id` from `curriculum.md` with status `active` or `planned`.
+- **Learner fields:** `status` (`todo` · `done` · `skipped`), `rating` (1–5 or empty),
+  `note` (free text or empty). The agent writes them empty / `todo` and never changes them afterwards.
+
+## 4. `state/learner.md`
+
+The agent's model of the learner, in plain Markdown, so the learner can read
+and correct it. Sections: `## Knows`, `## Struggles with`, `## Prefers`,
+`## Open questions`. Each line cites its evidence (week + item id, or PR comment).
+No inferences without evidence.
+
+## 5. `state/sources.jsonl`
+
+One JSON object per line, one line per recommendation ever made. Prevents repeats
+and lets the agent learn which source types work.
+
+```json
+{"url": "https://…", "title": "…", "format": "read", "week": "2026-W50", "item": "R1", "milestone": "M2", "status": "done", "rating": 4}
+```
+
+`status` and `rating` are copied from the week file when the next week is generated.
+
+## 6. `skill-issue.yml`
+
+Runner config, kept apart from the goal so the goal stays model-agnostic.
+
+```yaml
+runner: claude-code
+model: claude-opus-5-5
+search: web          # provider name; runner-specific
+schedule: "0 6 * * 1" # cron, UTC
+max_items: 6
+max_cost_usd: 1.50   # per run; runner aborts above this
+```
+
+## Versioning
+
+This spec is `v0.1`. Breaking changes bump the minor version until 1.0 and
+ship with a migration note. `scripts/validate.py` checks a repo against it.
