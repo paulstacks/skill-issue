@@ -41,7 +41,8 @@ uses, in this order:
 
 1. **App** (default). The learner gave an app link, or you can find exactly
    one of their artifacts titled `skill-issue · …` (list their artifacts with
-   the query `skill-issue`). Read and write its database with the artifact
+   the query `skill-issue`). More than one: in `onboard` ask which; in
+   `weekly` stop and name them with their links. Read and write its database with the artifact
    tools: `db_list` / `db_get` / `db_query` to read, `db_write` to write.
    Layout: FORMAT.md §8.
 2. **Files.** The learner gave a folder, or the working directory has

@@ -62,7 +62,7 @@ How to offer options:
    milestone(s) with a share of the time. Never judge an entry "off-goal"
    before you have asked this.
 
-Challenge vague or inflated answers once, politely. Do not flatter the plan.
+Challenge vague or inflated answers once, politely.
 
 ## 2. Triage the collection
 
@@ -96,7 +96,7 @@ well-known talks). Add the ones you would use as inbox entries with
 pick as `source: claude`, `parked`, with the reason ("covered by …",
 "paid", "beginner level", "vendor not used") — so the learner sees what they
 might miss and can ask for it. At most about 15 suggestions in total; quality
-over volume. Only real URLs from search results.
+over volume.
 
 Show the learner a compact table (entry → decision → one-line reason), their
 entries and your suggestions marked apart, and adjust once.

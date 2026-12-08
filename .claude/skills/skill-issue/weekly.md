@@ -45,7 +45,8 @@ week's `changes`, the PR body in files mode).
   such as `2026-W50 R2, rated 2, "too abstract"` or `review 2026-W50`.
 - Open corrections from the learner: fix or remove the line they point to,
   then set the correction `status: done` with a one-line `resolution`.
-- No inference without evidence; doubts go to open questions.
+- Doubts go to open questions. Do not add a line that is already there (an
+  earlier run may have stopped after this step).
 
 ## 4. Curriculum
 
@@ -113,16 +114,17 @@ two weeks in a row.
 
 ## 7. Write the week
 
-Fields per FORMAT.md §3: `generated_by` = `claude/<your model id>`,
+Fields per FORMAT.md §3: `generated_by` = `<runner from config>/<your model id>`,
 `curriculum_revision` after step 4, `changes` = one paragraph on what changed
 vs. last week and why, citing feedback. Learner fields start as `todo`,
 empty rating, empty note. Order items in the sequence to do them.
 
-- **App:** one `db_write` creating `weeks/<target>` and every
-  `weeks/<target>/items/R<n>` (`set`, with `order`), then the inbox decisions
-  and corrections (`merge`, with `ifVersion`), then learner model, curriculum
-  or proposal, and `meta/sources` (append this week's items; refresh status and
-  rating of earlier items from their week documents).
+- **App**, in this order, so that an existing week means a complete run
+  (§0.3): inbox decisions and corrections (`merge`, with `ifVersion`); learner
+  model; curriculum or proposal; then one `db_write` creating `weeks/<target>`
+  and every `weeks/<target>/items/R<n>` (`set`, with `order`); last
+  `meta/sources`: make sure every item of every week document is in it (add
+  missing ones, refresh status and rating), so a failed write heals next run.
 - **Files:** write `weeks/<target>.md` and the changed files, run
   `scripts/sync_sources.py` and `scripts/validate.py`. In a git repo: commit
   on a new branch (or the branch your environment designates), push, open a

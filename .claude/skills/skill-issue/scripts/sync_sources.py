@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild state/sources.jsonl from weeks/*.md (FORMAT.md §5).
+"""Rebuild state/sources.jsonl from weeks/*.md (FORMAT.md §6).
 
 Every item ever planned gets one line; status and rating are taken from the
 week file, so the learner's latest feedback is always reflected. Lines whose
