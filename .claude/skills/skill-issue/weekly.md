@@ -89,8 +89,12 @@ Budget: `weekly_minutes`. Items: at most `max_items`.
    and listicles. Trends only if they move the active milestone forward.
 6. Filters: not already in sources (same URL) except carry-overs and the next
    part; matches `languages`; respects `free_only` and `avoid`; fits the level.
-7. URLs only from search results or fetched pages; fetch each chosen URL when
-   you can and drop it if it fails or is not what the title says.
+7. URLs only from search results, fetched pages or the inbox. Fetch each
+   chosen URL; drop it if the site answers with an error, or the page is not
+   what the title says. If your environment's network refuses the host (the
+   request never reached the site), keep the URL only when it came from a
+   search result or the inbox, and end its `why` with "Link not checked"
+   (in the stored language). Never keep an unchecked URL from anywhere else.
 8. `minutes`: realistic for this learner (pauses, notes, exercises), sum ≤
    budget + 10 %.
 9. `do` items: a concrete task with a done-criterion that feeds the
@@ -129,4 +133,5 @@ empty rating, empty note. Order items in the sequence to do them.
 ## 8. Report
 
 One short message: link to the app (or PR), planned minutes, the one change
-that matters most, and anything that failed.
+that matters most, anything that failed, and any link marked "Link not
+checked" with its host.
