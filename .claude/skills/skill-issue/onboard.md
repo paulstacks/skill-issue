@@ -163,6 +163,8 @@ Then ask explicitly, as its own question (question tool if you have one):
 "Shall I set up the weekly run now?" — weekly, Monday morning in their time
 zone, prompt `/skill-issue weekly <app link>`, in an environment where this
 skill is available. It runs on their plan's usage, so never create it without
-a yes. If you have no tool to create scheduled tasks, tell them how to set one
-up themselves with that prompt. After creating it, fire it once as a test when
+a yes. Before creating it, list their scheduled tasks: if one's prompt already
+contains this app link, update that one instead of adding a second. If you have
+no tool to create scheduled tasks, tell them how to set one up themselves with
+that prompt. After creating it, fire it once as a test when
 the tool allows it, and confirm the run could read the app.

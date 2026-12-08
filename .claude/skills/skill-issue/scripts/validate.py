@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a skill-issue learner repo against FORMAT.md v0.4.
+"""Validate a skill-issue learner repo against FORMAT.md v0.5.
 
 Usage: python3 scripts/validate.py <repo-dir>
 Exit code 0 = valid, 1 = errors found.
@@ -273,7 +273,7 @@ def main() -> int:
         for e in errors:
             print("  -", e)
         return 1
-    print("✓ valid (skill-issue format v0.4)")
+    print("✓ valid (skill-issue format v0.5)")
     return 0
 
 

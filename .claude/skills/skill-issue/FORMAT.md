@@ -200,7 +200,7 @@ One private artifact per learner, built from
 | `meta/proposal` | `status` (`pending` · `accepted` · `rejected`), `reason`, `revision`, `milestones`, `rationale`, `left_out`, `created_at`, `decided_at` | agent creates; the app sets `status` |
 | `meta/learner` | `knows`, `struggles`, `prefers`, `open_questions`: lists of `{text, evidence}` | agent |
 | `meta/sources` | `items`: list of §6 objects | agent, rebuilt each run |
-| `meta/config` | §7 fields, plus `app_version`, `slug`, `trigger_id` | onboarding, agent |
+| `meta/config` | §7 fields, plus `app_version`, `slug` | onboarding, agent |
 | `weeks/<YYYY-Www>` | §3 frontmatter fields, plus `review: {state, comment, at}` | agent; `review` by the app |
 | `weeks/<YYYY-Www>/items/<R1>` | §3 item fields, plus `order` (int) | agent creates; `status`, `rating`, `note` by the app |
 | `inbox/<id>` | `tag`, `title`, `url`, `note`, `group`, `created_at`, `source` (`learner` · `claude`), `request` (`include`); `decision`, `reason`, `request_resolution` | the learner via the app, or the agent for `source: claude` entries; `decision`, `reason`, `request_resolution` always by the agent; `request` always by the learner |
@@ -221,7 +221,7 @@ Rules:
 
 ## Versioning
 
-This spec is `v0.4`. Breaking changes bump the minor version until 1.0 and
+This spec is `v0.5`. Breaking changes bump the minor version until 1.0 and
 ship with a migration note. `scripts/validate.py` checks a repo against it.
 
 **v0.1 → v0.2:** add `credentials` to `goal.md` (use `none` if unsure). New and
@@ -232,3 +232,6 @@ optional: `inbox.md`, `target_credentials`, milestone `credential`, item `part`,
 
 **v0.3 → v0.4:** optional `interests` in the goal; inbox `source`, `request`,
 `request_resolution`; `## Suggested by Claude` in `inbox.md`.
+
+**v0.4 → v0.5:** `meta/config.trigger_id` is no longer used; an existing value
+may stay. The weekly scheduled task is found by the app link in its prompt.
