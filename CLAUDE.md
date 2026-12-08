@@ -13,4 +13,4 @@ The source of the skill-issue skill. Learner data does not live here.
 - Changing data fields: update FORMAT.md (version + migration note), the
   validator, the app, and `examples/`.
 - Check: `python3 .claude/skills/skill-issue/scripts/validate.py examples/ai-engineering`.
-- `examples/` and `templates/` are reference material, not anyone's data.
+- `examples/` is reference material, not anyone's data.

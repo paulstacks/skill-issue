@@ -146,8 +146,8 @@ once before writing.
 
 ### Files or connector store
 
-Write the §1–§7 files (templates in the skill-issue project's
-`templates/files/`, or create them from FORMAT.md). Files mode: validate; in a
+Write the §1–§7 files from FORMAT.md, each with a short comment on how the
+learner edits it (e.g. the entry syntax in `inbox.md`). Files mode: validate; in a
 git repo, commit on a branch and open a PR titled `skill-issue: onboarding`.
 
 ## 5. Hand over
