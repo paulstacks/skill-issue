@@ -23,6 +23,7 @@ week's `changes`, the PR body in files mode).
 - Goal, curriculum, pending proposal (app), config, learner model, sources.
 - The last three weeks with all items.
 - Inbox entries, and open corrections (app).
+- The `Watching:` line of the last week's `changes` (Radar).
 - Feedback on the plan: app → each week's `review`; files in a git repo →
   state and comments of the last three PRs titled `skill-issue:` (via `gh`
   if available; otherwise continue without and say so).
@@ -85,9 +86,18 @@ Budget: `weekly_minutes`. Items: at most `max_items`.
    named in the title.
 4. Split the budget by `formats` weights; never drop a format with weight
    ≥ 0.2 for the week.
-5. Fill the rest from the web. Prefer primary sources (papers, official docs,
-   course pages, the author's own talk) and known teachers over aggregators
-   and listicles. Trends only if they move the active milestone forward.
+5. Fill the rest from the web. Rank candidates in this order:
+   1. Source type: primary (papers, specs, official docs and courses, the
+      author's own talk) before practitioners' write-ups before aggregators;
+      listicles and "X changes everything" pieces never.
+   2. Author: a track record in the field, shown by the page or a search.
+   3. Level fit for this learner.
+   4. Age fit: tools and APIs from the last ~6 months (older ones only if the
+      page shows they are current); fundamentals may be old.
+   5. The learner's ratings in sources: prefer hosts and authors they rated
+      4–5, avoid those rated 1–2.
+   6. Popularity (views, stars) only to break a tie, never as a reason.
+   New topics only through the Radar below.
 6. Filters: not already in sources (same URL) except carry-overs and the next
    part; matches `languages`; respects `free_only` and `avoid`; fits the level.
 7. URLs only from search results, fetched pages or the inbox. Fetch each
@@ -112,11 +122,29 @@ or broader. Otherwise none. `milestone: excursion`, ≤ 45 minutes, `why` starts
 with "Optional.", not counted in the budget. Never the same skipped excursion
 two weeks in a row.
 
+### Radar — new topics
+
+At most three searches per run for what is new around the active
+milestone and the goal's `outcome` (new specs, tools, methods). A topic may
+enter the plan only if all five hold; say which evidence in `why`:
+
+1. **Concrete:** one sentence says what it lets you do that you could not
+   before, backed by a primary source (spec, official docs, paper).
+2. **Confirmed:** at least two credible sources not from its maker.
+3. **Adopted:** several vendors support it, or real use is shown.
+4. **Settled:** public for about 8 weeks or more.
+5. **Relevant:** it moves the active milestone or the outcome forward.
+
+Passing topics: one item at most this week; a new milestone only as a
+proposal (§4). Failing but plausible topics: end `changes` with
+`Watching: <topic> (missing: <test numbers>)`, at most three; re-check them
+next run. Buzzwords that fail test 1: leave out.
+
 ## 7. Write the week
 
 Fields per FORMAT.md §3: `generated_by` = `<runner from config>/<your model id>`,
 `curriculum_revision` after step 4, `changes` = one paragraph on what changed
-vs. last week and why, citing feedback. Learner fields start as `todo`,
+vs. last week and why, citing feedback, plus the Radar's `Watching:` line. Learner fields start as `todo`,
 empty rating, empty note. Order items in the sequence to do them.
 
 - **App**, in this order, so that an existing week means a complete run
