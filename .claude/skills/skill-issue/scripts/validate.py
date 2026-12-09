@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a skill-issue learner repo against FORMAT.md v0.5.
+"""Validate a skill-issue learner repo against FORMAT.md v0.6.
 
 Usage: python3 scripts/validate.py <repo-dir>
 Exit code 0 = valid, 1 = errors found.
@@ -18,6 +18,7 @@ FORMATS = {"read", "watch", "listen", "do"}
 MS_STATUS = {"planned", "active", "done", "dropped"}
 ITEM_STATUS = {"todo", "done", "skipped"}
 CREDENTIALS = {"none", "nice", "required"}
+FUNDAMENTALS = {"minimal", "applied", "deep"}
 INBOX_TAGS = {"course", "certificate", "video", "article", "podcast", "concept", "tool", "repo"}
 INBOX_LINE = re.compile(r"^- \[([a-z]+)\] (.+?)(?: → (.+))?$")
 DECISION_RE = re.compile(r"^(M\d+|\d{4}-W\d{2} R\d+|done|excursion|parked: .+|unresolved: .+)$")
@@ -68,6 +69,16 @@ def check_goal(repo: Path) -> dict:
     it = g.get("interests")
     if it is not None and not isinstance(it, list):
         err("goal.md", "interests must be a list")
+    if g.get("fundamentals") is not None and g["fundamentals"] not in FUNDAMENTALS:
+        err("goal.md", f"fundamentals must be one of {sorted(FUNDAMENTALS)}")
+    tl = g.get("tools")
+    if tl is not None:
+        if not isinstance(tl, dict) or set(tl) - {"use", "want"}:
+            err("goal.md", "tools must be a map with 'use' and/or 'want'")
+        else:
+            for k, v in tl.items():
+                if v is not None and not isinstance(v, list):
+                    err("goal.md", f"tools.{k} must be a list")
     tc = g.get("target_credentials")
     if tc is not None and not isinstance(tc, list):
         err("goal.md", "target_credentials must be a list")
@@ -273,7 +284,7 @@ def main() -> int:
         for e in errors:
             print("  -", e)
         return 1
-    print("✓ valid (skill-issue format v0.5)")
+    print("✓ valid (skill-issue format v0.6)")
     return 0
 
 

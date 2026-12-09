@@ -36,26 +36,53 @@ How to offer options:
    Then turn both into one observable `outcome` ("design, build and evaluate
    agentic systems for clients and justify the architecture") and confirm it.
    The target stage includes the stages below it: the curriculum still covers
-   them, shortened where the learner already knows them.
-2. **Starting point.** What they know and use, what they tried and why it
-   stalled. → `level`.
-3. **Depth.** `overview`, `working` or `expert`.
-4. **Time.** Minutes per week they will really spend; optional deadline. If
+   them, shortened where the learner already knows them, and the foundations
+   only as deep as the next question decides.
+2. **Fundamentals.** Ask explicitly whether they need to know how the models
+   work inside, single choice → `fundamentals`:
+   - `minimal`: only what a tool needs, explained where it comes up;
+   - `applied`: a practical model without maths or architecture (tokens and
+     cost, context window, sampling, hallucination, embeddings), one short
+     milestone or spread over the first ones;
+   - `deep`: architecture (transformers, attention), training, the maths.
+   Say once, in one line: for applying AI (building with models rather than
+   building models) `applied` is usually enough and prevents the typical
+   errors in apps; `deep` pays off for training, fine-tuning or research.
+   Then accept their choice.
+3. **Starting point.** What they know, what they tried and why it stalled.
+   → `level`.
+4. **Tools.** Which tools they already use and which they want to learn →
+   `tools.use`, `tools.want`. Ask one category per question, multiple
+   selection, plus their own answer; split a category if the question tool
+   limits the options. For AI, e.g.:
+   - Workflows and agent frameworks: n8n, LangGraph, LangChain, Claude Agent
+     SDK / Claude Code, Hermes Agent (Nous Research)
+   - Models and self-hosting: Ollama, open-weight models (Qwen, Llama,
+     Mistral), vLLM, LM Studio
+   - Data and backend: Supabase, Postgres with pgvector, a vector database
+   - Infrastructure and security: Docker, VPN / private network (Tailscale,
+     WireGuard), a cloud (AWS, Google Cloud, Azure)
+   Then one question over everything they picked: which do they already use?
+   Those go to `use`, the rest to `want`. The lists are examples and age fast:
+   offer only names you know are current, and keep the learner's own names.
+5. **Depth.** `overview`, `working` or `expert`.
+6. **Time.** Minutes per week they will really spend; optional deadline. If
    the deadline cannot fit the budget, say so now and agree what gives.
-5. **How they learn.** Share of reading, watching, listening, building →
+7. **How they learn.** Share of reading, watching, listening, building →
    `formats` (sum 1.0). Keep `do` ≥ 0.2 unless they object: building is how
    checks get passed.
-6. **Constraints.** Languages, free sources only, things to avoid.
-7. **Certificates.** Ask without suggesting an answer: do certificates matter
+8. **Constraints.** Languages, free sources only, things to avoid.
+9. **Certificates.** Ask without suggesting an answer: do certificates matter
    to them (clients, employer, LinkedIn), are they a nice extra, or irrelevant
    as long as they can do the work? → `credentials` (`required` · `nice` ·
    `none`), named ones → `target_credentials`. If `required` or `nice`: which
-   platforms do they or their clients use (cloud, model vendors)?
-8. **Their collection.** Do they already have a list of courses, certificates,
+   platforms do they or their clients use (cloud, model vendors), unless
+   `tools` already says?
+10. **Their collection.** Do they already have a list of courses, certificates,
    videos, articles? They can paste it now, or add it later in the app's
    Inbox. Accept any shape (titles, links, a screenshot of a list); keep their
    grouping and wording.
-9. **Interests beside the goal.** Which other fields would they like to extend
+11. **Interests beside the goal.** Which other fields would they like to extend
    with AI (multiple choice plus their own words — e.g. design, video,
    writing, music, data, a domain of their work)? → `interests`. Then ask how
    much room they get: only as weekly excursions, or as their own side
@@ -104,8 +131,13 @@ entries and your suggestions marked apart, and adjust once.
 ## 3. Design the curriculum
 
 - 3–8 milestones. Fewer, larger beats a long list.
-- Fundamentals first; frameworks, tools and trends only late and only if the
-  outcome needs them.
+- Foundations as deep as `fundamentals` says: `minimal` → no milestone of
+  their own, explain where a tool needs it; `applied` → one short milestone or
+  spread over the first ones; `deep` → their own milestone(s).
+- Build on `tools`: `do` items and `check`s use the tools in `use` and
+  `want`; a tool in `want` that serves the outcome may carry a milestone.
+  Other tools only if the outcome needs them, and say why. Trends only late
+  and only if the outcome needs them.
 - `outcome` observable; `check` concrete and cheap (explain-back, short quiz,
   a small project with a measurable result, or a chosen certificate exam).
 - `requires` is a DAG. One milestone `active` (two at most), the rest

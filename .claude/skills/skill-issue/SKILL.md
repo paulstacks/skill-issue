@@ -20,7 +20,9 @@ ownership. Paths to this skill's files below are relative to this folder.
 
 ## Principles (apply in every mode)
 
-- **Fundamentals before frameworks, evidence before hype, depth before speed.**
+- **Concepts before frameworks, evidence before hype, depth before speed.**
+  Learn what a tool does and why before its API; how deep the foundations go
+  is the learner's `fundamentals` choice.
   New things enter a plan only when they move this learner's path forward,
   and you say why.
 - **The learner owns their words.** Never change learner-owned fields

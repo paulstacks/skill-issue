@@ -46,6 +46,8 @@ YAML frontmatter + free-text body (context, motivation, what was tried before).
 | `avoid` | list | no | sources, authors or topics to exclude |
 | `credentials` | enum | yes | `none` · `nice` · `required` — how much certificates matter to the learner |
 | `target_credentials` | list | no | certificates the learner names explicitly |
+| `fundamentals` | enum | no | `minimal` · `applied` · `deep` — how far into how models work inside (architecture, training, maths) the learner goes |
+| `tools` | map | no | `use`: tools in use, `want`: tools to learn; lists of names, e.g. `{use: [n8n, Supabase], want: [LangGraph, Ollama]}` |
 | `interests` | list | no | fields beside the goal the learner wants to extend with AI, e.g. `["UI design", "3D animation"]` |
 
 ## 2. `curriculum.md`
@@ -221,7 +223,7 @@ Rules:
 
 ## Versioning
 
-This spec is `v0.5`. Breaking changes bump the minor version until 1.0 and
+This spec is `v0.6`. Breaking changes bump the minor version until 1.0 and
 ship with a migration note. `scripts/validate.py` checks a repo against it.
 
 **v0.1 → v0.2:** add `credentials` to `goal.md` (use `none` if unsure). New and
@@ -235,3 +237,6 @@ optional: `inbox.md`, `target_credentials`, milestone `credential`, item `part`,
 
 **v0.4 → v0.5:** `meta/config.trigger_id` is no longer used; an existing value
 may stay. The weekly scheduled task is found by the app link in its prompt.
+
+**v0.5 → v0.6:** optional `fundamentals` and `tools` in the goal. Existing
+goals stay valid; without them the curriculum stays as it is.

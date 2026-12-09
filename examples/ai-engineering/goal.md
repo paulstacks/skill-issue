@@ -15,6 +15,10 @@ free_only: false
 avoid: ["prompt-trick threads", "tool listicles"]
 credentials: nice
 target_credentials: ["Claude Certified Architect"]
+fundamentals: applied
+tools:
+  use: [OpenAI API, Postgres]
+  want: [pgvector, LangGraph]
 ---
 
 Backend developer, uses LLM APIs daily but never learned how they work.

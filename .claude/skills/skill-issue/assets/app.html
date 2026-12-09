@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>skill-issue</title>
-<meta name="skill-issue-app" content="2">
+<meta name="skill-issue-app" content="3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -305,6 +305,9 @@ function renderYou(){
   <dl><dt>Level</dt><dd>${esc(g.level)} → ${esc(g.depth)}</dd><dt>Per week</dt><dd>${esc(g.weekly_minutes)} minutes</dd>
   ${g.deadline?`<dt>By</dt><dd>${esc(g.deadline)}</dd>`:''}<dt>Certificates</dt><dd>${esc(g.credentials)}${(g.target_credentials||[]).length?' · '+esc(g.target_credentials.join(', ')):''}</dd>
   <dt>Languages</dt><dd>${esc((g.languages||[]).join(', '))}</dd>
+  ${g.fundamentals?`<dt>Foundations</dt><dd>${esc(g.fundamentals)}</dd>`:''}
+  ${((g.tools||{}).use||[]).length?`<dt>Uses</dt><dd>${esc(g.tools.use.join(', '))}</dd>`:''}
+  ${((g.tools||{}).want||[]).length?`<dt>Wants to learn</dt><dd>${esc(g.tools.want.join(', '))}</dd>`:''}
   ${(g.interests||[]).length?`<dt>Also into</dt><dd>${esc(g.interests.join(', '))}</dd>`:''}</dl>
   <div class="fb" aria-hidden="true">${Object.keys(FMT).map(k=>`<span style="width:${(+f[k]||0)*100}%;background:${FMTC[k]}"></span>`).join('')}</div>
   <div class="legend">${Object.keys(FMT).map(k=>`<span>${FMT[k]} ${Math.round((+f[k]||0)*100)}%</span>`).join('')}</div>

@@ -96,7 +96,10 @@ Budget: `weekly_minutes`. Items: at most `max_items`.
       page shows they are current); fundamentals may be old.
    5. The learner's ratings in sources: prefer hosts and authors they rated
       4–5, avoid those rated 1–2.
-   6. Popularity (views, stars) only to break a tie, never as a reason.
+   6. Tools: for practice, prefer material on the tools in the goal's
+      `tools` over other tools that teach the same.
+   7. Popularity (views, stars) only to break a tie, never as a reason.
+   Theory beyond the goal's `fundamentals` level: leave out.
    New topics only through the Radar below.
 6. Filters: not already in sources (same URL) except carry-overs and the next
    part; matches `languages`; respects `free_only` and `avoid`; fits the level.
@@ -125,7 +128,8 @@ two weeks in a row.
 ### Radar — new topics
 
 At most three searches per run for what is new around the active
-milestone and the goal's `outcome` (new specs, tools, methods). A topic may
+milestone, the goal's `outcome` and the tools in `tools` (new specs, tools,
+methods, major releases). A topic may
 enter the plan only if all five hold; say which evidence in `why`:
 
 1. **Concrete:** one sentence says what it lets you do that you could not
