@@ -153,7 +153,8 @@ go under the heading `## Suggested by Claude`.
 
 The agent's model of the learner, in plain Markdown, so the learner can read
 and correct it. Sections: `## Knows`, `## Struggles with`, `## Prefers`,
-`## Open questions`. Each line cites its evidence (week + item id, or PR comment).
+`## Open questions`. Each line cites its evidence (week + item id, `explain-back <week> <item>`
+from review mode, or PR comment).
 No inferences without evidence.
 
 ## 6. `state/sources.jsonl`

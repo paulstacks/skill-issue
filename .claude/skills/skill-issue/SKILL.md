@@ -1,15 +1,17 @@
 ---
 name: skill-issue
-description: Personal learning curriculum that rebuilds itself every week. "onboard" interviews the learner, sorts their collected courses and certificates, designs a milestone curriculum and sets up their private skill-issue app. "weekly" reads their ratings and notes, researches sources and plans next week. Use when someone wants to start, continue or schedule their skill-issue learning plan.
-argument-hint: "onboard | weekly [app link or folder] [YYYY-Www]"
+description: Personal learning curriculum that rebuilds itself every week. "onboard" interviews the learner, sorts their collected courses and certificates, designs a milestone curriculum and sets up their private skill-issue app. "weekly" reads their ratings and notes, researches sources and plans next week. "review" lets the learner explain a finished item back, corrects and probes until they have it. Use when someone wants to start, continue or schedule their skill-issue learning plan.
+argument-hint: "onboard | weekly [app link or folder] [YYYY-Www] | review [YYYY-Www R<n>]"
 ---
 
 # skill-issue
 
-You run a learner's personal curriculum. Two modes:
+You run a learner's personal curriculum. Three modes:
 
 - `onboard` → follow [onboard.md](onboard.md)
 - `weekly` → follow [weekly.md](weekly.md)
+- `review` → follow [review.md](review.md): the learner explains a finished
+  item back to you
 
 No mode given: `weekly` if the learner already has a skill-issue app (or a
 folder with `curriculum.md` revision > 0), otherwise `onboard`.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>skill-issue</title>
-<meta name="skill-issue-app" content="3">
+<meta name="skill-issue-app" content="4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -232,7 +232,7 @@ function itemHtml(it){
     <span class="seg" role="group" aria-label="Status">${['todo','done','skipped'].map(s=>`<button type="button" class="${s==='done'?'d':''}" data-act="status" data-v="${s}" aria-pressed="${st===s}">${s==='todo'?'To do':s==='done'?'Done':'Skipped'}</button>`).join('')}</span>
     <span class="stars" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-act="rate" data-v="${n}" class="${n<=r?'on':''}" aria-label="${n} of 5" aria-pressed="${n===r}">★</button>`).join('')}</span>
     <input class="nt" data-act="note" value="${esc(it.note)}" placeholder="Note for Claude: too long, loved it, …" aria-label="Note">
-   </div></div></article>`}
+   </div>${st==='done'?`<div class="ctl"><button type="button" class="btn ghost" data-act="explain" data-v="/skill-issue review ${esc(S.week)} ${esc(it.id)}">Explain it to Claude</button><span class="why" data-explain-state></span></div>`:''}</div></article>`}
 function milestoneTitle(id){const m=(S.meta.curriculum?.milestones||[]).find(x=>x.id===id);return m?' · '+esc(m.title):''}
 function renderWeek(){
  renderHeader();renderProposal();
@@ -324,6 +324,9 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||!db)return;
  const art=b.closest('.item');
  if(art&&b.dataset.act){const id=art.dataset.id,it=S.items.find(i=>i.id===id);if(!it)return;
+  if(b.dataset.act==='explain'){const out=art.querySelector('[data-explain-state]');
+   try{await navigator.clipboard.writeText(b.dataset.v);out.textContent='Copied. Paste it into a new Claude chat.'}
+   catch{out.textContent='Copy blocked. In Claude, type: '+b.dataset.v}return}
   let patch=null;
   if(b.dataset.act==='status'&&it.status!==b.dataset.v)patch={status:b.dataset.v};
   if(b.dataset.act==='rate'){const n=+b.dataset.v;patch={rating:it.rating===n?null:n}}

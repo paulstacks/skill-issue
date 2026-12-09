@@ -189,7 +189,9 @@ Tell the learner, in a few lines:
 - what week 1 will focus on;
 - the `unresolved` entries you need more detail on;
 - next step: the first plan comes from `/skill-issue weekly` — run it now, or
-  set up a weekly scheduled task.
+  set up a weekly scheduled task;
+- after each finished item: `/skill-issue review` (the app's "Explain it"
+  button copies it), a short chat where they explain it back.
 
 Then ask explicitly, as its own question (question tool if you have one):
 "Shall I set up the weekly run now?" — weekly, Monday morning in their time

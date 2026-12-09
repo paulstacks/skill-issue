@@ -32,7 +32,9 @@ week's `changes`, the PR body in files mode).
 
 ## 2. Evaluate last week
 
-- Per item: done / skipped / todo, rating, note.
+- Per item: done / skipped / todo, rating, note, and `explain-back` lines in
+  the learner model (review mode). A gap left there: plan a short repeat or
+  the same idea in another format.
 - A rejected plan (`review.state: rejected`, or a closed unmerged PR): find
   out why from the comment and do not repeat the pattern.
 - Unfinished `todo` items: carry at most two over, only if still the best next
